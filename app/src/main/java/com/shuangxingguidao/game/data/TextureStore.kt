@@ -3,11 +3,15 @@ package com.shuangxingguidao.game.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
 import android.util.Base64
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 enum class OrbitTextureKind(val fileName: String, val maxSize: Int) {
     STAR("star.png", 512),
@@ -41,42 +45,75 @@ class TextureStore(context: Context) {
 
     fun import(kind: OrbitTextureKind, uri: Uri): Result<Unit> = runCatching {
         dir.mkdirs()
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            ?: error("无法读取图片")
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("不是有效图片")
-
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= kind.maxSize || bounds.outHeight / (sample * 2) >= kind.maxSize) {
-            sample *= 2
-        }
-        val decodeOpts = BitmapFactory.Options().apply {
-            inSampleSize = sample
-            inPreferredConfig = Bitmap.Config.ARGB_8888
-        }
-        val decoded = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, decodeOpts) }
-            ?: error("无法解码图片")
-        val cropSize = max(1, minOf(decoded.width, decoded.height))
-        val cropped = Bitmap.createBitmap(
-            decoded, (decoded.width - cropSize) / 2, (decoded.height - cropSize) / 2, cropSize, cropSize,
-        )
-        if (cropped !== decoded) decoded.recycle()
-        val scaled = Bitmap.createScaledBitmap(cropped, kind.maxSize, kind.maxSize, true)
-        if (scaled !== cropped) cropped.recycle()
+        val temp = File.createTempFile("texture-import-", ".img", app.cacheDir)
         try {
-            val tmp = File(dir, kind.fileName + ".tmp")
-            FileOutputStream(tmp).use { out ->
-                scaled.compress(Bitmap.CompressFormat.PNG, 100, out)
+            resolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(temp).use { output -> input.copyTo(output) }
+            } ?: error("无法读取图片")
+            if (temp.length() == 0L) error("图片为空")
+
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(temp.absolutePath, bounds)
+            val decoded = if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+                var sample = 1
+                while (bounds.outWidth / (sample * 2) >= kind.maxSize || bounds.outHeight / (sample * 2) >= kind.maxSize) {
+                    sample *= 2
+                }
+                val decodeOpts = BitmapFactory.Options().apply {
+                    inSampleSize = sample
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                }
+                BitmapFactory.decodeFile(temp.absolutePath, decodeOpts)
+            } else {
+                null
             }
-            val target = fileFor(kind)
-            if (target.exists()) target.delete()
-            if (!tmp.renameTo(target)) {
-                tmp.copyTo(target, overwrite = true)
-                tmp.delete()
+            val bitmap = decoded ?: decodeWithImageDecoder(temp, kind.maxSize) ?: error("无法解码图片")
+            val cropSize = max(1, min(bitmap.width, bitmap.height))
+            val cropped = Bitmap.createBitmap(
+                bitmap, (bitmap.width - cropSize) / 2, (bitmap.height - cropSize) / 2, cropSize, cropSize,
+            )
+            if (cropped !== bitmap) bitmap.recycle()
+            val scaled = Bitmap.createScaledBitmap(cropped, kind.maxSize, kind.maxSize, true)
+            if (scaled !== cropped) cropped.recycle()
+            try {
+                val tmp = File(dir, kind.fileName + ".tmp")
+                FileOutputStream(tmp).use { out ->
+                    scaled.compress(Bitmap.CompressFormat.PNG, 100, out)
+                }
+                val target = fileFor(kind)
+                if (target.exists()) target.delete()
+                if (!tmp.renameTo(target)) {
+                    tmp.copyTo(target, overwrite = true)
+                    tmp.delete()
+                }
+            } finally {
+                if (!scaled.isRecycled) scaled.recycle()
             }
         } finally {
-            if (!scaled.isRecycled) scaled.recycle()
+            temp.delete()
         }
+    }
+
+    private fun decodeWithImageDecoder(file: File, maxSize: Int): Bitmap? {
+        if (Build.VERSION.SDK_INT < 28) return null
+        return runCatching {
+            val source = ImageDecoder.createSource(file)
+            ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                val width = info.size.width
+                val height = info.size.height
+                if (width > 0 && height > 0) {
+                    val limit = maxSize * 2
+                    val scale = min(1.0, limit.toDouble() / maxOf(width, height))
+                    if (scale < 1.0) {
+                        decoder.setTargetSize(
+                            max(1, (width * scale).roundToInt()),
+                            max(1, (height * scale).roundToInt()),
+                        )
+                    }
+                }
+            }
+        }.getOrNull()
     }
 
     fun clear(kind: OrbitTextureKind) {

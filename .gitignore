@@ -1,0 +1,32 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# Signing material and secrets
+keystore/
+keystore.properties
+signing.properties
+*.jks
+*.keystore
+*.p12
+
+# Build artifacts
+dist/
+*.apk
+*.aab
+*.log
+
+# Reference material: never publish other games' screenshots
+reference/
+gravity/
+
+# OS
+.DS_Store
+Thumbs.db

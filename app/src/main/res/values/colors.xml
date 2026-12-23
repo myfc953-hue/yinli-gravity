@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#F8F5ED</color>
+    <color name="paper_deep">#EEE9DC</color>
+    <color name="ink">#111111</color>
+    <color name="muted_ink">#77736B</color>
+    <color name="rose">#E98B8F</color>
+    <color name="amber">#E4B56A</color>
+    <color name="sage">#8DB6A2</color>
+    <color name="azure">#7FADCA</color>
+    <color name="violet">#A590C6</color>
+    <color name="ic_launcher_background">#17140F</color>
+</resources>

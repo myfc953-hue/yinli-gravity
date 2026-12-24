@@ -298,6 +298,28 @@ class OrbitStore(context: Context) {
         }
     }
 
+    /** A loaded save keeps growing its own best time while its run is continued. */
+    fun recordLoadedEndlessLongest(levelId: String, saveId: String, seconds: Double) {
+        if (seconds <= 0.0) return
+        var changed = false
+        val oldRecord = profile.longestStableTimes[levelId] ?: 0.0
+        if (seconds > oldRecord) {
+            profile.longestStableTimes[levelId] = seconds
+            changed = true
+        }
+        val saves = profile.endlessSaves[levelId]
+        val index = saves?.indexOfFirst { it.id == saveId } ?: -1
+        if (saves != null && index >= 0) {
+            val save = saves[index]
+            if (seconds > save.longestStableSeconds) {
+                saves[index] = save.copy(longestStableSeconds = seconds)
+                saves.sortWith(ENDLESS_SAVE_ORDER)
+                changed = true
+            }
+        }
+        if (changed) saveProfile()
+    }
+
     /** Saves are ordered by longest continuous stable run, with total time and recency as tie-breakers. */
     fun endlessSavesFor(levelId: String): List<EndlessSave> =
         profile.endlessSaves[levelId]?.sortedWith(ENDLESS_SAVE_ORDER) ?: emptyList()

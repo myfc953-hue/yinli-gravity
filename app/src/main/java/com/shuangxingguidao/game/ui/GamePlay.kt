@@ -169,14 +169,24 @@ private fun GameAttempt(
         if (!continuing) return@LaunchedEffect
         while (isActive) {
             delay(1000)
-            if (level.builtIn) store.recordLongestStable(level.id, state.longestStableTime)
+            if (level.builtIn) {
+                if (savedRun != null) {
+                    store.recordLoadedEndlessLongest(level.id, savedRun.id, state.longestStableTime)
+                } else {
+                    store.recordLongestStable(level.id, state.longestStableTime)
+                }
+            }
         }
     }
     LaunchedEffect(continuing, state.hand) {
         if (continuing && state.hand > 0 && level.builtIn) {
             // A recycled planet ends the current stable streak; save the max before the
             // next periodic tick could fire.
-            store.recordLongestStable(level.id, state.longestStableTime)
+            if (savedRun != null) {
+                store.recordLoadedEndlessLongest(level.id, savedRun.id, state.longestStableTime)
+            } else {
+                store.recordLongestStable(level.id, state.longestStableTime)
+            }
         }
     }
     DisposableEffect(lifecycleOwner) {

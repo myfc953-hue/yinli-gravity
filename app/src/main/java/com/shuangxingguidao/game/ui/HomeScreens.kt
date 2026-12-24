@@ -1018,7 +1018,7 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text("引力 · 版本 2.3.3 · 原生 Android", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Faint)
+                    Text("引力 · 版本 2.3.4 · 原生 Android", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Faint)
                     Spacer(Modifier.height(16.dp))
                 }
                 Column(
@@ -1191,7 +1191,7 @@ fun InfoScreen(onBack: () -> Unit) {
         ) {
             AiryHeader(
                 title = "软件信息",
-                subtitle = "引力 · 2.3.3",
+                subtitle = "引力 · 2.3.4",
                 onBack = onBack,
                 modifier = Modifier.fillMaxWidth().weight(0.25f),
             )
@@ -1208,7 +1208,7 @@ fun InfoScreen(onBack: () -> Unit) {
                     Spacer(Modifier.width(16.dp))
                     Column {
                         Text("引力", style = MaterialTheme.typography.headlineLarge)
-                        Text("Version 2.3.3 · 原生 Android", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
+                        Text("Version 2.3.4 · 原生 Android", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
                     }
                 }
                 Spacer(Modifier.height(16.dp))

@@ -784,9 +784,8 @@ class GameFieldView(
             if (list.size < 2) continue
             val baseColor = planetColors[planet.colorIndex % planetColors.size]
             val n = list.size
-            val step = max(1, n / 42)
             var prev = list[0]
-            var i = step
+            var i = 1
             while (i < n) {
                 val cur = list[i]
                 val f = i.toFloat() / (n - 1).coerceAtLeast(1)
@@ -794,7 +793,7 @@ class GameFieldView(
                 linePaint.strokeWidth = (dev.trailLineWidth.toFloat() * (0.55f + 0.45f * f)) / camZoom.toFloat()
                 canvas.drawLine(prev.x.toFloat(), prev.y.toFloat(), cur.x.toFloat(), cur.y.toFloat(), linePaint)
                 prev = cur
-                i += step
+                i++
             }
         }
     }

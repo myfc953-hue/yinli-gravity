@@ -165,14 +165,9 @@ fun DevModeScreen(store: OrbitStore, onBack: () -> Unit) {
                             DevIntField("每关最大行星数", draft.maxPlanetsPerLevel) { draft = draft.copy(maxPlanetsPerLevel = it ?: draft.maxPlanetsPerLevel) }
                             DevIntField("创造模式最大天体数", draft.maxCreatorBodies) { draft = draft.copy(maxCreatorBodies = it ?: draft.maxCreatorBodies) }
                         }
-                        DevGroup("操作、镜头与预测") {
+                        DevGroup("预测与镜头") {
                             DevSwitch("预测轨迹", "蓄力时显示引力轨迹预览", draft.predictionEnabled) { draft = draft.copy(predictionEnabled = it) }
-                            DevSwitch("反向弹弓", "开启：向反方向拉、朝反方向发射", draft.reverseSlingshot) { draft = draft.copy(reverseSlingshot = it) }
                             DevSwitch("创造模式默认恒星互引", "新建创造场景时的默认开关", draft.starStarGravityDefault) { draft = draft.copy(starStarGravityDefault = it) }
-                            DevNumberField("摇杆灵敏度倍率（越小越细腻，满速需拉得更远）", draft.launchSensitivity) { draft = draft.copy(launchSensitivity = it ?: draft.launchSensitivity) }
-                            DevNumberField("摇杆功率曲线（越大中低速越细腻）", draft.launchPowerCurve) { draft = draft.copy(launchPowerCurve = it ?: draft.launchPowerCurve) }
-                            DevNumberField("摇杆死区 0–0.8", draft.launchDeadzone) { draft = draft.copy(launchDeadzone = it ?: draft.launchDeadzone) }
-                            DevNumberField("摇杆半径（dp）", draft.joystickRadiusDp) { draft = draft.copy(joystickRadiusDp = it ?: draft.joystickRadiusDp) }
                             DevNullableNumberField("初始视野比例覆盖（留空 = 关卡值，推荐 1/9）", draft.initialViewFractionOverride) { draft = draft.copy(initialViewFractionOverride = it) }
                             DevNullableNumberField("最大缩放倍数覆盖（留空 = 关卡值）", draft.maxZoomMultiplierOverride) { draft = draft.copy(maxZoomMultiplierOverride = it) }
                             DevNumberField("轨迹预览时长（秒）", draft.trajectoryPreviewSeconds) { draft = draft.copy(trajectoryPreviewSeconds = it ?: draft.trajectoryPreviewSeconds) }
@@ -180,7 +175,6 @@ fun DevModeScreen(store: OrbitStore, onBack: () -> Unit) {
                         }
                         DevGroup("外观、音频与调试") {
                             DevNumberField("背景星点密度", draft.backgroundStarDensity) { draft = draft.copy(backgroundStarDensity = it ?: draft.backgroundStarDensity) }
-                            DevNumberField("轨迹保留秒数", draft.trailSeconds) { draft = draft.copy(trailSeconds = it ?: draft.trailSeconds) }
                             DevNumberField("轨迹线宽", draft.trailLineWidth) { draft = draft.copy(trailLineWidth = it ?: draft.trailLineWidth) }
                             DevNumberField("音乐音量 0–1", draft.musicVolume) { draft = draft.copy(musicVolume = it ?: draft.musicVolume) }
                             DevNumberField("音效音量 0–1", draft.sfxVolume) { draft = draft.copy(sfxVolume = it ?: draft.sfxVolume) }

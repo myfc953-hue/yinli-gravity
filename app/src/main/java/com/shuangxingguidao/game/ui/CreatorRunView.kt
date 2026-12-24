@@ -47,6 +47,7 @@ class CreatorRunView(
     private val onTrackingCancelled: () -> Unit = {},
     private val onTrackingLost: () -> Unit = {},
     private val gravityFieldsVisible: Boolean = true,
+    private val trailSeconds: Double = 4.0,
 ) : View(context) {
 
     private val world = SimWorld.fromScenario(scenario, dev.toTuning(), scenario.starStarGravity)
@@ -88,6 +89,7 @@ class CreatorRunView(
     private data class TrailPoint(val t: Double, val x: Double, val y: Double)
 
     private val trails = HashMap<Int, MutableList<TrailPoint>>()
+    private val starTrails = HashMap<Int, MutableList<TrailPoint>>()
     private var lastTrailTime = -1.0
     private val bgStars: List<BgStar> by lazy {
         val rnd = Random(scenario.id.hashCode())
@@ -178,6 +180,7 @@ class CreatorRunView(
         if (kind == BodyKind.STAR) {
             scenario.stars.removeAll { it.id == id }
             world.stars.removeAll { it.id == id }
+            starTrails.remove(id)
         } else if (kind == BodyKind.PLANET) {
             scenario.planets.removeAll { it.id == id }
             world.planets.removeAll { it.id == id }
@@ -368,11 +371,20 @@ class CreatorRunView(
             alive.add(p.id)
             val list = trails.getOrPut(p.id) { mutableListOf() }
             list.add(TrailPoint(t, p.x, p.y))
-            val cutoff = t - max(0.0, dev.trailSeconds)
+            val cutoff = t - max(0.0, trailSeconds)
             while (list.isNotEmpty() && list[0].t < cutoff) list.removeAt(0)
-            if (list.size > 400) list.removeAt(0)
         }
         trails.keys.retainAll(alive)
+        val aliveStars = HashSet<Int>()
+        for (s in world.stars) {
+            if (s.fixed) continue
+            aliveStars.add(s.id)
+            val list = starTrails.getOrPut(s.id) { mutableListOf() }
+            list.add(TrailPoint(t, s.x, s.y))
+            val cutoff = t - max(0.0, trailSeconds)
+            while (list.isNotEmpty() && list[0].t < cutoff) list.removeAt(0)
+        }
+        starTrails.keys.retainAll(aliveStars)
     }
 
     private fun emitBodies() {
@@ -417,23 +429,14 @@ class CreatorRunView(
             }
         }
         // trails
-        if (dev.trailSeconds > 0.0) {
+        if (trailSeconds > 0.0) {
             for ((id, list) in trails) {
                 val p = world.planets.firstOrNull { it.id == id } ?: continue
-                if (list.size < 2) continue
-                val base = palette[p.colorIndex % palette.size]
-                val n = list.size
-                val step = max(1, n / 40)
-                var prev = list[0]
-                var i = step
-                while (i < n) {
-                    val cur = list[i]
-                    val f = i.toFloat() / (n - 1).coerceAtLeast(1)
-                    linePaint.color = AColor.argb((12 + 90 * f).toInt(), AColor.red(base), AColor.green(base), AColor.blue(base))
-                    linePaint.strokeWidth = (dev.trailLineWidth.toFloat() * (0.5f + 0.5f * f)) / camZoom.toFloat()
-                    canvas.drawLine(prev.x.toFloat(), prev.y.toFloat(), cur.x.toFloat(), cur.y.toFloat(), linePaint)
-                    prev = cur; i += step
-                }
+                drawTrail(canvas, list, palette[p.colorIndex % palette.size])
+            }
+            for ((id, list) in starTrails) {
+                if (world.stars.none { it.id == id }) continue
+                drawTrail(canvas, list, starGlow)
             }
         }
         for (s in world.stars) drawStar(canvas, s)
@@ -460,6 +463,25 @@ class CreatorRunView(
             textPaint.color = withAlpha(muted, 0.63f)
             textPaint.textSize = 11f * density
             canvas.drawText("模拟 ${"%.1f".format(java.util.Locale.US, world.simulatedTime)} s", 14f * density, h - 14f * density, textPaint)
+        }
+    }
+
+    private fun drawTrail(canvas: Canvas, list: List<TrailPoint>, base: Int) {
+        if (list.size < 2) return
+        val n = list.size
+        val step = max(1, n / 40)
+        var prev = list[0]
+        var i = step
+        while (i < n) {
+            val cur = list[i]
+            val f = i.toFloat() / (n - 1).coerceAtLeast(1)
+            linePaint.color = AColor.argb(
+                (12 + 90 * f).toInt(), AColor.red(base), AColor.green(base), AColor.blue(base),
+            )
+            linePaint.strokeWidth = (dev.trailLineWidth.toFloat() * (0.5f + 0.5f * f)) / camZoom.toFloat()
+            canvas.drawLine(prev.x.toFloat(), prev.y.toFloat(), cur.x.toFloat(), cur.y.toFloat(), linePaint)
+            prev = cur
+            i += step
         }
     }
 

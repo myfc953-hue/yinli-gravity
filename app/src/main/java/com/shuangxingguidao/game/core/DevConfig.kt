@@ -24,7 +24,6 @@ data class DevConfig(
     var joystickRadiusDp: Double = 74.0,
     var reverseSlingshot: Boolean = true,
     var backgroundStarDensity: Double = 70.0,
-    var trailSeconds: Double = 1.2,
     var trailLineWidth: Double = 2.2,
     var showStarMassLabels: Boolean = false,
     var showFps: Boolean = false,
@@ -74,7 +73,6 @@ data class DevConfig(
         .put("joystickRadiusDp", joystickRadiusDp)
         .put("reverseSlingshot", reverseSlingshot)
         .put("backgroundStarDensity", backgroundStarDensity)
-        .put("trailSeconds", trailSeconds)
         .put("trailLineWidth", trailLineWidth)
         .put("showStarMassLabels", showStarMassLabels)
         .put("showFps", showFps)
@@ -108,7 +106,6 @@ data class DevConfig(
             joystickRadiusDp = o.optDouble("joystickRadiusDp", 74.0),
             reverseSlingshot = o.optBoolean("reverseSlingshot", true),
             backgroundStarDensity = o.optDouble("backgroundStarDensity", 70.0),
-            trailSeconds = o.optDouble("trailSeconds", 1.2),
             trailLineWidth = o.optDouble("trailLineWidth", 2.2),
             showStarMassLabels = o.optBoolean("showStarMassLabels", false),
             showFps = o.optBoolean("showFps", false),

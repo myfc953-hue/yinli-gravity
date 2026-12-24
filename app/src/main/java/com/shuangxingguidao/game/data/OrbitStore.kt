@@ -30,12 +30,14 @@ data class AppSettings(
     var starTextureFile: String? = null,
     var planetTextureFile: String? = null,
     var hintOrbitStyle: HintOrbitStyle = HintOrbitStyle.ORBIT,
+    var trailSeconds: Double = 4.0,
 ) {
     fun toJson(): JSONObject = JSONObject().put("musicOn", musicOn).put("sfxOn", sfxOn)
         .put("gridDefault", gridDefault).put("reduceMotion", reduceMotion)
         .put("darkTheme", darkTheme).put("showGravityFields", showGravityFields)
         .put("starTextureFile", starTextureFile).put("planetTextureFile", planetTextureFile)
         .put("hintOrbitStyle", hintOrbitStyle.name)
+        .put("trailSeconds", trailSeconds)
 
     companion object {
         fun fromJson(o: JSONObject?): AppSettings = AppSettings(
@@ -50,6 +52,7 @@ data class AppSettings(
             hintOrbitStyle = o?.optString("hintOrbitStyle")?.let { value ->
                 runCatching { HintOrbitStyle.valueOf(value) }.getOrNull()
             } ?: HintOrbitStyle.ORBIT,
+            trailSeconds = (o?.optDouble("trailSeconds", 4.0) ?: 4.0).coerceIn(0.5, 10.0),
         )
     }
 }
@@ -520,6 +523,14 @@ class OrbitStore(context: Context) {
         pendingConfigConfirm = true
         configEpoch++
         revision++
+        return emptyList()
+    }
+
+    fun updateDevConfig(newConfig: DevConfig): List<String> {
+        val errs = Validation.validateDevConfig(newConfig)
+        if (errs.isNotEmpty()) return errs
+        devConfig = newConfig
+        saveDevConfig()
         return emptyList()
     }
 

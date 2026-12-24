@@ -238,6 +238,7 @@ private fun GameAttempt(
                     hint = levelHint,
                     gravityFieldsVisible = store.profile.settings.showGravityFields,
                     hintPreviewMode = hintIsPreview,
+                    trailSeconds = store.profile.settings.trailSeconds,
                     restore = savedRun,
                 ).also { fieldView = it }
             },

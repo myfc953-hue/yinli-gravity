@@ -83,7 +83,6 @@ object Validation {
         range("摇杆死区", c.launchDeadzone, 0.0, 0.8)
         range("摇杆半径", c.joystickRadiusDp, 24.0, 200.0)
         range("背景星点密度", c.backgroundStarDensity, 0.0, 500.0)
-        range("轨迹尾迹秒数", c.trailSeconds, 0.0, 8.0)
         range("轨迹线宽", c.trailLineWidth, 0.5, 8.0)
         range("音乐音量", c.musicVolume, 0.0, 1.0)
         range("音效音量", c.sfxVolume, 0.0, 1.0)

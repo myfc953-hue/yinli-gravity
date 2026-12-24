@@ -323,6 +323,7 @@ fun CreatorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitially: B
                             onTrackingCancelled = { followSelected = false },
                             onTrackingLost = { followSelected = false },
                             gravityFieldsVisible = store.profile.settings.showGravityFields,
+                            trailSeconds = store.profile.settings.trailSeconds,
                         ).also { runView = it }
                     },
                 )

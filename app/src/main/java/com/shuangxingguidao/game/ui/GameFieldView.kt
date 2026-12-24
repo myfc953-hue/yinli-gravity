@@ -68,6 +68,7 @@ class GameFieldView(
     private val hint: LevelHint? = null,
     private val gravityFieldsVisible: Boolean = true,
     private val hintPreviewMode: Boolean = false,
+    private val trailSeconds: Double = 4.0,
     restore: EndlessSave? = null,
 ) : View(context) {
 
@@ -571,9 +572,8 @@ class GameFieldView(
             alive.add(p.id)
             val list = trails.getOrPut(p.id) { mutableListOf() }
             list.add(TrailPoint(t, p.x, p.y))
-            val cutoff = t - max(0.0, dev.trailSeconds)
+            val cutoff = t - max(0.0, trailSeconds)
             while (list.isNotEmpty() && list[0].t < cutoff) list.removeAt(0)
-            if (list.size > 400) list.removeAt(0)
         }
         trails.keys.retainAll(alive)
         updateTrailsTime()
@@ -582,7 +582,7 @@ class GameFieldView(
     private fun updateTrailsTime() {
         val t = session.world.simulatedTime
         for (list in trails.values) {
-            val cutoff = t - max(0.0, dev.trailSeconds)
+            val cutoff = t - max(0.0, trailSeconds)
             while (list.isNotEmpty() && list[0].t < cutoff) list.removeAt(0)
         }
     }
@@ -777,7 +777,7 @@ class GameFieldView(
     }
 
     private fun drawTrails(canvas: Canvas) {
-        if (dev.trailSeconds <= 0.0) return
+        if (trailSeconds <= 0.0) return
         linePaint.pathEffect = null
         for ((id, list) in trails) {
             val planet = session.world.planets.firstOrNull { it.id == id } ?: continue

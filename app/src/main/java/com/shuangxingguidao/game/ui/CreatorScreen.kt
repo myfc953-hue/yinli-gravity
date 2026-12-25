@@ -443,18 +443,23 @@ fun CreatorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitially: B
             }
 
             if (!running) {
-                Column(
+                Row(
                     Modifier.align(Alignment.BottomStart)
                         .windowInsetsPadding(WindowInsets.safeDrawing)
                         .padding(start = 10.dp, bottom = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.Bottom,
                 ) {
-                    EditorChip("选择", tool == EditorTool.SELECT) { AudioHub.play("click"); tool = EditorTool.SELECT }
-                    EditorChip("加恒星", tool == EditorTool.ADD_STAR) { AudioHub.play("click"); tool = EditorTool.ADD_STAR }
-                    EditorChip("加行星", tool == EditorTool.ADD_PLANET) { AudioHub.play("click"); tool = EditorTool.ADD_PLANET }
-                    EditorChip("网格", gridVisible) { AudioHub.play("click"); gridVisible = !gridVisible }
-                    EditorChip("吸附", snapEnabled) { AudioHub.play("click"); snapEnabled = !snapEnabled }
-                    EditorChip("适配", false) { fieldView?.resetCamera() }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        EditorChip("选择", tool == EditorTool.SELECT) { AudioHub.play("click"); tool = EditorTool.SELECT }
+                        EditorChip("加恒星", tool == EditorTool.ADD_STAR) { AudioHub.play("click"); tool = EditorTool.ADD_STAR }
+                        EditorChip("加行星", tool == EditorTool.ADD_PLANET) { AudioHub.play("click"); tool = EditorTool.ADD_PLANET }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        EditorChip("网格", gridVisible) { AudioHub.play("click"); gridVisible = !gridVisible }
+                        EditorChip("吸附", snapEnabled) { AudioHub.play("click"); snapEnabled = !snapEnabled }
+                        EditorChip("适配", false) { fieldView?.resetCamera() }
+                    }
                 }
 
                 Row(

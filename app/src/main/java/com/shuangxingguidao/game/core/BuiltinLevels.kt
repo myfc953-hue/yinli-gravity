@@ -3,7 +3,7 @@ package com.shuangxingguidao.game.core
 object BuiltinLevels {
     private fun s(id: Int, x: Double, y: Double, r: Double) = StarDef(id, x, y, r)
 
-    val levels: List<LevelDef> = listOf(
+    private val baseLevels: List<LevelDef> = listOf(
         LevelDef(
             id = "core-01", name = "初见", planetCount = 3, builtIn = true,
             stars = mutableListOf(s(1, 0.0, -160.0, 26.0), s(2, 0.0, 160.0, 26.0)),
@@ -63,10 +63,14 @@ object BuiltinLevels {
         ),
     )
 
+    /** Names follow the current UI language; IDs and physics data are language-neutral. */
+    val levels: List<LevelDef>
+        get() = baseLevels.map { it.copy(name = i18n(it.name)) }
+
     fun byId(id: String): LevelDef? = levels.firstOrNull { it.id == id }
 
     fun newBlank(): LevelDef = LevelDef(
-        id = newId("level"), name = "未命名关卡", mapW = 3600.0, mapH = 2025.0,
+        id = newId("level"), name = i18n("未命名关卡"), mapW = 3600.0, mapH = 2025.0,
         planetCount = 3, stars = mutableListOf(s(1, 0.0, -160.0, 26.0), s(2, 0.0, 160.0, 26.0)),
         builtIn = false,
     )

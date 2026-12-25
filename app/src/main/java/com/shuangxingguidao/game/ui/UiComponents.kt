@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.ui
 
+import com.shuangxingguidao.game.core.i18n
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -151,7 +153,7 @@ fun OrbitTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            SoftIconButton(Icons.AutoMirrored.Filled.ArrowBack, "返回", onBack)
+            SoftIconButton(Icons.AutoMirrored.Filled.ArrowBack, i18n("返回"), onBack)
         } else {
             Spacer(Modifier.width(2.dp))
         }

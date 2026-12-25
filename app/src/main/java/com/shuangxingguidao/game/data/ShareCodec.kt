@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.data
 
+import com.shuangxingguidao.game.core.i18n
+
 import com.shuangxingguidao.game.core.LevelDef
 import com.shuangxingguidao.game.core.ScenarioDef
 import org.json.JSONObject
@@ -23,14 +25,14 @@ object ShareCodec {
     fun decodeLevel(code: String): LevelDef {
         val json = decode(LEVEL_PREFIX, code)
         return try { LevelDef.fromJson(JSONObject(json)) } catch (e: Exception) {
-            throw ShareCodeException("关卡特征码内容无效")
+            throw ShareCodeException(i18n("关卡特征码内容无效"))
         }
     }
 
     fun decodeScenario(code: String): ScenarioDef {
         val json = decode(SCENE_PREFIX, code)
         return try { ScenarioDef.fromJson(JSONObject(json)) } catch (e: Exception) {
-            throw ShareCodeException("场景特征码内容无效")
+            throw ShareCodeException(i18n("场景特征码内容无效"))
         }
     }
 
@@ -44,18 +46,18 @@ object ShareCodec {
 
     private fun decode(prefix: String, codeRaw: String): String {
         val code = codeRaw.filterNot { it.isWhitespace() }
-        if (!code.startsWith(prefix)) throw ShareCodeException("特征码类型不匹配")
+        if (!code.startsWith(prefix)) throw ShareCodeException(i18n("特征码类型不匹配"))
         val body = code.removePrefix(prefix)
         val dot = body.lastIndexOf('.')
-        if (dot <= 0 || dot == body.length - 1) throw ShareCodeException("特征码格式不正确")
+        if (dot <= 0 || dot == body.length - 1) throw ShareCodeException(i18n("特征码格式不正确"))
         val b64 = body.substring(0, dot)
         val crcHex = body.substring(dot + 1)
-        val expectedCrc = crcHex.toLongOrNull(16) ?: throw ShareCodeException("校验码格式不正确")
-        val compressed = try { base64UrlDecode(b64) } catch (e: Exception) { throw ShareCodeException("特征码 base64 无效") }
-        if (compressed.size > MAX_PAYLOAD) throw ShareCodeException("特征码过长")
-        val raw = try { inflate(compressed, MAX_PAYLOAD) } catch (e: Exception) { throw ShareCodeException("特征码解压失败") }
+        val expectedCrc = crcHex.toLongOrNull(16) ?: throw ShareCodeException(i18n("校验码格式不正确"))
+        val compressed = try { base64UrlDecode(b64) } catch (e: Exception) { throw ShareCodeException(i18n("特征码 base64 无效")) }
+        if (compressed.size > MAX_PAYLOAD) throw ShareCodeException(i18n("特征码过长"))
+        val raw = try { inflate(compressed, MAX_PAYLOAD) } catch (e: Exception) { throw ShareCodeException(i18n("特征码解压失败")) }
         val actualCrc = CRC32().apply { update(raw) }.value
-        if (actualCrc != expectedCrc) throw ShareCodeException("特征码校验失败")
+        if (actualCrc != expectedCrc) throw ShareCodeException(i18n("特征码校验失败"))
         return raw.toString(Charsets.UTF_8)
     }
 
@@ -85,10 +87,10 @@ object ShareCodec {
                 continue
             }
             out.write(buf, 0, n)
-            if (out.size() > max) throw ShareCodeException("特征码解压后过大")
+            if (out.size() > max) throw ShareCodeException(i18n("特征码解压后过大"))
         }
         inf.end()
-        if (out.size() == 0) throw ShareCodeException("特征码内容为空")
+        if (out.size() == 0) throw ShareCodeException(i18n("特征码内容为空"))
         return out.toByteArray()
     }
 

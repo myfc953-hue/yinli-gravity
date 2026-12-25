@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.ui
 
+import com.shuangxingguidao.game.core.i18n
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -156,7 +158,7 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
         if (errs.isEmpty()) {
             dirty = false
             if (showMessage) {
-                notice = "已保存，可在 沙盒 › 我的关卡 找到"
+                notice = i18n("已保存，可在 沙盒 › 我的关卡 找到")
                 noticeSeq++
             }
             return true
@@ -190,11 +192,11 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
         try {
             val code = ShareCodec.encodeLevel(level)
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            cm?.setPrimaryClip(ClipData.newPlainText("引力关卡", code))
-            Toast.makeText(context, "关卡特征码已复制（${code.length} 字符）", Toast.LENGTH_SHORT).show()
+            cm?.setPrimaryClip(ClipData.newPlainText(i18n("引力关卡"), code))
+            Toast.makeText(context, i18n("关卡特征码已复制（%s 字符）", "Level code copied (%s characters)", code.length), Toast.LENGTH_SHORT).show()
             AudioHub.play("click")
         } catch (e: Exception) {
-            notice = "复制失败：${e.message}"
+            notice = i18n("复制失败：%s", "Copy failed: %s", e.message ?: "")
             noticeSeq++
         }
     }
@@ -213,11 +215,11 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
             }
             showImport = false
             importError = null
-            notice = "特征码解析成功"
+            notice = i18n("特征码解析成功")
             noticeSeq++
             requestReplace(decoded)
         } catch (e: Exception) {
-            importError = e.message ?: "无法解析特征码"
+            importError = e.message ?: i18n("无法解析特征码")
         }
     }
 
@@ -275,12 +277,12 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                 shadowElevation = 2.dp,
             ) {
                 Row(Modifier.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    EditorChip("返回", false) { requestBack() }
+                    EditorChip(i18n("返回"), false) { requestBack() }
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.width(178.dp)) {
-                        Text("制作关卡", style = MaterialTheme.typography.titleSmall, color = OrbitPalette.Ink, maxLines = 1)
+                        Text(i18n("制作关卡"), style = MaterialTheme.typography.titleSmall, color = OrbitPalette.Ink, maxLines = 1)
                         Text(
-                            level.name + if (dirty) " · 未保存" else "",
+                            level.name + if (dirty) i18n(" · 未保存") else "",
                             style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted,
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
@@ -300,21 +302,21 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    OrbitOutlinedButton("保存", { if (saveCurrent()) AudioHub.play("click") }, enabled = errors.isEmpty())
+                    OrbitOutlinedButton(i18n("保存"), { if (saveCurrent()) AudioHub.play("click") }, enabled = errors.isEmpty())
                     OrbitPrimaryButton(
-                        "试玩",
+                        i18n("试玩"),
                         {
                             if (errors.isEmpty()) {
                                 AudioHub.play("click")
                                 playing = true
                             } else {
-                                notice = errors.firstOrNull() ?: "请先修正参数"
+                                notice = errors.firstOrNull() ?: i18n("请先修正参数")
                                 noticeSeq++
                             }
                         },
                         enabled = errors.isEmpty(),
                     )
-                    EditorChip("全屏", false) {
+                    EditorChip(i18n("全屏"), false) {
                         AudioHub.play("click")
                         panelOpen = false
                         fullscreen = true
@@ -348,11 +350,11 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                     .padding(start = 10.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                EditorChip("选择", tool == EditorTool.SELECT) { AudioHub.play("click"); tool = EditorTool.SELECT }
-                EditorChip("加恒星", tool == EditorTool.ADD_STAR) { AudioHub.play("click"); tool = EditorTool.ADD_STAR }
-                EditorChip("网格", gridVisible) { AudioHub.play("click"); gridVisible = !gridVisible }
-                EditorChip("吸附", snapEnabled) { AudioHub.play("click"); snapEnabled = !snapEnabled }
-                EditorChip("适配", false) { fieldView?.resetCamera() }
+                EditorChip(i18n("选择"), tool == EditorTool.SELECT) { AudioHub.play("click"); tool = EditorTool.SELECT }
+                EditorChip(i18n("加恒星"), tool == EditorTool.ADD_STAR) { AudioHub.play("click"); tool = EditorTool.ADD_STAR }
+                EditorChip(i18n("网格"), gridVisible) { AudioHub.play("click"); gridVisible = !gridVisible }
+                EditorChip(i18n("吸附"), snapEnabled) { AudioHub.play("click"); snapEnabled = !snapEnabled }
+                EditorChip(i18n("适配"), false) { fieldView?.resetCamera() }
             }
 
             Row(
@@ -362,14 +364,14 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                EditorChip("属性", panelOpen) { panelOpen = true }
-                EditorChip("我的关卡", false) {
+                EditorChip(i18n("属性"), panelOpen) { panelOpen = true }
+                EditorChip(i18n("我的关卡"), false) {
                     AudioHub.play("click")
                     libraryFromMenu = false
                     showLibrary = true
                 }
-                EditorChip("复制", false) { copyShareCode() }
-                EditorChip("导入", false) { AudioHub.play("click"); showImport = true; importError = null }
+                EditorChip(i18n("复制"), false) { copyShareCode() }
+                EditorChip(i18n("导入"), false) { AudioHub.play("click"); showImport = true; importError = null }
             }
         }
 
@@ -378,7 +380,7 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                 Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing).padding(10.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                EditorChip("退出全屏", false) {
+                EditorChip(i18n("退出全屏"), false) {
                     AudioHub.play("click")
                     fullscreen = false
                 }
@@ -401,20 +403,20 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("属性", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
+                        Text(i18n("属性"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
                         Spacer(Modifier.weight(1f))
-                        EditorChip("收起", false) { panelOpen = false }
+                        EditorChip(i18n("收起"), false) { panelOpen = false }
                     }
                     Spacer(Modifier.height(4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            EditorChip("选择", tool == EditorTool.SELECT) {
+                            EditorChip(i18n("选择"), tool == EditorTool.SELECT) {
                                 AudioHub.play("click"); tool = EditorTool.SELECT
                             }
-                            EditorChip("加恒星", tool == EditorTool.ADD_STAR) {
+                            EditorChip(i18n("加恒星"), tool == EditorTool.ADD_STAR) {
                                 AudioHub.play("click"); tool = EditorTool.ADD_STAR
                             }
                             Spacer(Modifier.weight(1f))
-                            EditorChip("撤销", false, undo.isNotEmpty()) {
+                            EditorChip(i18n("撤销"), false, undo.isNotEmpty()) {
                                 if (undo.isNotEmpty()) {
                                     AudioHub.play("click")
                                     redo.add(level.deepCopy())
@@ -428,7 +430,7 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                                     dirty = true
                                 }
                             }
-                            EditorChip("重做", false, redo.isNotEmpty()) {
+                            EditorChip(i18n("重做"), false, redo.isNotEmpty()) {
                                 if (redo.isNotEmpty()) {
                                     AudioHub.play("click")
                                     undo.add(level.deepCopy())
@@ -445,19 +447,19 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                         }
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            EditorChip("我的关卡", false) {
+                            EditorChip(i18n("我的关卡"), false) {
                                 AudioHub.play("click")
                                 libraryFromMenu = false
                                 showLibrary = true
                             }
-                            EditorChip("复制特征码", false) { copyShareCode() }
-                            EditorChip("导入特征码", false) { AudioHub.play("click"); showImport = true; importError = null }
+                            EditorChip(i18n("复制特征码"), false) { copyShareCode() }
+                            EditorChip(i18n("导入特征码"), false) { AudioHub.play("click"); showImport = true; importError = null }
                             Spacer(Modifier.weight(1f))
-                            EditorChip("适配", false) { fieldView?.resetCamera() }
+                            EditorChip(i18n("适配"), false) { fieldView?.resetCamera() }
                         }
                         Spacer(Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("显示网格", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
+                            Text(i18n("显示网格"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
                             Spacer(Modifier.width(4.dp))
                             Switch(
                                 checked = gridVisible, onCheckedChange = { gridVisible = it },
@@ -465,7 +467,7 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                                 modifier = Modifier.height(28.dp),
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("吸附网格", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
+                            Text(i18n("吸附网格"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
                             Spacer(Modifier.width(4.dp))
                             Switch(
                                 checked = snapEnabled,
@@ -495,17 +497,17 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                             }
                         }
                         Spacer(Modifier.height(6.dp))
-                        EditorSection("选中的恒星")
+                        EditorSection(i18n("选中的恒星"))
                         if (selectedStar == null) {
-                            Text("点击画布上的恒星或从下方列表选择。", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
+                            Text(i18n("点击画布上的恒星或从下方列表选择。"), style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
                         } else {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("恒星 ${level.stars.indexOf(selectedStar) + 1}", style = MaterialTheme.typography.titleSmall)
+                                Text(i18n("恒星 %s", "Star %s", level.stars.indexOf(selectedStar) + 1), style = MaterialTheme.typography.titleSmall)
                                 Spacer(Modifier.weight(1f))
-                                Text("推导质量 ${String.format(Locale.US, "%.2f", starMass(selectedStar.radius, level.starMassScale, level.starMassExponent))}", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
+                                Text(i18n("推导质量 %s", "Derived mass %s", String.format(Locale.US, "%.2f", starMass(selectedStar.radius, level.starMassScale, level.starMassExponent))), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
                             }
                             OrbitNumberField(
-                                "半径（直接输入）", selectedStar.radius,
+                                i18n("半径（直接输入）"), selectedStar.radius,
                                 onValueChange = {
                                     selectedStar.radius = it.coerceIn(0.1, 500.0)
                                     version++; dirty = true
@@ -527,14 +529,14 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                                 )
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("质量由半径自动推导，无需单独输入。", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
+                                Text(i18n("质量由半径自动推导，无需单独输入。"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
                                 Spacer(Modifier.weight(1f))
                                 TextButton(onClick = { AudioHub.play("click"); deleteSelectedStar() }) {
-                                    Text("删除恒星", color = OrbitPalette.Rose)
+                                    Text(i18n("删除恒星"), color = OrbitPalette.Rose)
                                 }
                             }
                         }
-                        EditorSection("恒星列表")
+                        EditorSection(i18n("恒星列表"))
                         level.stars.forEachIndexed { index, star ->
                             val sel = selected.kind == BodyKind.STAR && selected.id == star.id
                             Row(
@@ -546,27 +548,27 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                             ) {
                                 Box(Modifier.size(10.dp).background(OrbitPalette.Ink, CircleShape))
                                 Spacer(Modifier.width(8.dp))
-                                Text("恒星 ${index + 1}", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Ink)
+                                Text(i18n("恒星 %s", "Star %s", index + 1), style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Ink)
                                 Spacer(Modifier.weight(1f))
                                 Text("r ${String.format(Locale.US, "%.1f", star.radius)}", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
                             }
                         }
                         Spacer(Modifier.height(8.dp))
-                        EditorSection("关卡参数")
+                        EditorSection(i18n("关卡参数"))
                         OrbitTextField(
-                            "关卡名", level.name,
+                            i18n("关卡名"), level.name,
                             onValueChange = { if (it.length <= 60) { level.name = it; version++; dirty = true } },
                             onFocusStarted = { pushUndo() },
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             OrbitNumberField(
-                                "地图宽", level.mapW,
+                                i18n("地图宽"), level.mapW,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.mapW = it.coerceIn(200.0, Validation.MAX_MAP); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
                             )
                             OrbitNumberField(
-                                "地图高", level.mapH,
+                                i18n("地图高"), level.mapH,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.mapH = it.coerceIn(200.0, Validation.MAX_MAP); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
@@ -574,13 +576,13 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             OrbitNumberField(
-                                "初始行星数", level.planetCount.toDouble(),
+                                i18n("初始行星数"), level.planetCount.toDouble(),
                                 modifier = Modifier.weight(1f), integer = true,
                                 onValueChange = { level.planetCount = it.roundToInt().coerceIn(1, dev.maxPlanetsPerLevel); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
                             )
                             OrbitNumberField(
-                                "稳定秒数", level.stableSeconds,
+                                i18n("稳定秒数"), level.stableSeconds,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.stableSeconds = it.coerceIn(0.5, 30.0); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
@@ -588,13 +590,13 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             OrbitNumberField(
-                                "引力常数", level.gravity,
+                                i18n("引力常数"), level.gravity,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.gravity = it.coerceAtLeast(0.0); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
                             )
                             OrbitNumberField(
-                                "行星半径", level.planetRadius,
+                                i18n("行星半径"), level.planetRadius,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.planetRadius = it.coerceIn(0.5, 80.0); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
@@ -602,13 +604,13 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             OrbitNumberField(
-                                "恒星质量系数", level.starMassScale,
+                                i18n("恒星质量系数"), level.starMassScale,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.starMassScale = it.coerceAtLeast(0.001); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
                             )
                             OrbitNumberField(
-                                "质量指数", level.starMassExponent,
+                                i18n("质量指数"), level.starMassExponent,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.starMassExponent = it.coerceIn(0.1, 6.0); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
@@ -616,13 +618,13 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             OrbitNumberField(
-                                "最小发射速度", level.launchMin,
+                                i18n("最小发射速度"), level.launchMin,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.launchMin = it.coerceAtLeast(0.0); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
                             )
                             OrbitNumberField(
-                                "最大发射速度", level.launchMax,
+                                i18n("最大发射速度"), level.launchMax,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.launchMax = it.coerceAtLeast(0.0); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
@@ -630,24 +632,24 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             OrbitNumberField(
-                                "初始视野比例", level.initialViewFraction,
+                                i18n("初始视野比例"), level.initialViewFraction,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.initialViewFraction = it.coerceIn(0.01, 1.0); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
                             )
                             OrbitNumberField(
-                                "最大缩放倍数", level.maxZoomMultiplier,
+                                i18n("最大缩放倍数"), level.maxZoomMultiplier,
                                 modifier = Modifier.weight(1f),
                                 onValueChange = { level.maxZoomMultiplier = it.coerceIn(1.0, 12.0); version++; dirty = true },
                                 onFocusStarted = { pushUndo() },
                             )
                         }
                         OrbitNumberField(
-                            "网格步长", level.gridStep,
+                            i18n("网格步长"), level.gridStep,
                             onValueChange = { level.gridStep = it.coerceIn(2.0, 2000.0); version++; dirty = true },
                             onFocusStarted = { pushUndo() },
                         )
-                        Text("初始视野比例为 1/9 时，初始可见面积正好是地图总面积的九分之一。", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
+                        Text(i18n("初始视野比例为 1/9 时，初始可见面积正好是地图总面积的九分之一。"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
                         Spacer(Modifier.height(24.dp))
                     }
                 }
@@ -658,7 +660,7 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                 store = store,
                 applyProgress = false,
                 customPlaytest = true,
-                exitLabel = "返回编辑器",
+                exitLabel = i18n("返回编辑器"),
                 onExit = { playing = false },
                 onNext = null,
             )
@@ -669,57 +671,57 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
         AlertDialog(
             onDismissRequest = { pendingReplace = null },
             containerColor = OrbitPalette.Card,
-            title = { Text("载入并替换当前关卡？", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("当前编辑内容有未保存修改。继续会放弃这些修改并载入新关卡。", style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
+            title = { Text(i18n("载入并替换当前关卡？"), style = MaterialTheme.typography.headlineSmall) },
+            text = { Text(i18n("当前编辑内容有未保存修改。继续会放弃这些修改并载入新关卡。"), style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
             confirmButton = {
                 TextButton(onClick = {
                     val repl = pendingReplace
                     pendingReplace = null
                     if (repl != null) loadModel(repl)
-                }) { Text("放弃并载入", color = OrbitPalette.Rose) }
+                }) { Text(i18n("放弃并载入"), color = OrbitPalette.Rose) }
             },
-            dismissButton = { TextButton(onClick = { pendingReplace = null }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { pendingReplace = null }) { Text(i18n("取消")) } },
         )
     }
     if (showBackConfirm) {
         AlertDialog(
             onDismissRequest = { showBackConfirm = false },
             containerColor = OrbitPalette.Card,
-            title = { Text("有未保存的修改", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("离开前要保存到“我的关卡”吗？", style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
+            title = { Text(i18n("有未保存的修改"), style = MaterialTheme.typography.headlineSmall) },
+            text = { Text(i18n("离开前要保存到“我的关卡”吗？"), style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
             confirmButton = {
                 Row {
-                    TextButton(onClick = { showBackConfirm = false; onBack() }) { Text("放弃并返回", color = OrbitPalette.Rose) }
+                    TextButton(onClick = { showBackConfirm = false; onBack() }) { Text(i18n("放弃并返回"), color = OrbitPalette.Rose) }
                     TextButton(enabled = errors.isEmpty(), onClick = {
                         if (saveCurrent(showMessage = false)) {
                             showBackConfirm = false
                             onBack()
                         }
-                    }) { Text("保存并返回") }
+                    }) { Text(i18n("保存并返回")) }
                 }
             },
-            dismissButton = { TextButton(onClick = { showBackConfirm = false }) { Text("继续编辑") } },
+            dismissButton = { TextButton(onClick = { showBackConfirm = false }) { Text(i18n("继续编辑")) } },
         )
     }
     if (showLibrary) {
         AlertDialog(
             onDismissRequest = { closeLibrary() },
             containerColor = OrbitPalette.Card,
-            title = { Text("我的关卡", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(i18n("我的关卡"), style = MaterialTheme.typography.headlineSmall) },
             text = {
                 Column(Modifier.fillMaxWidth().heightIn(max = 270.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        EditorChip("新建空白", false) {
+                        EditorChip(i18n("新建空白"), false) {
                             AudioHub.play("click")
                             requestReplace(store.newCustomLevel())
                         }
-                        EditorChip("导入特征码", false) {
+                        EditorChip(i18n("导入特征码"), false) {
                             AudioHub.play("click"); libraryFromMenu = false; showLibrary = false; showImport = true; importError = null
                         }
                     }
                     Spacer(Modifier.height(6.dp))
                     if (store.customLevels.isEmpty()) {
-                        Text("还没有保存的关卡。保存当前关卡后，会出现在这里。", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
+                        Text(i18n("还没有保存的关卡。保存当前关卡后，会出现在这里。"), style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
                     } else {
                         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
                             store.customLevels.forEach { lv ->
@@ -733,31 +735,31 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                                             .padding(horizontal = 6.dp, vertical = 5.dp),
                                     ) {
                                         Text(lv.name, style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text("${lv.stars.size} 恒星 · ${lv.planetCount} 行星", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
+                                        Text(i18n("%s 恒星 · %s 行星", "%s stars · %s planets", lv.stars.size, lv.planetCount), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
                                     }
-                                    TextButton(onClick = { AudioHub.play("click"); requestReplace(lv.deepCopy()) }) { Text("载入", style = MaterialTheme.typography.labelSmall) }
-                                    TextButton(onClick = { AudioHub.play("click"); pendingDelete = lv.id }) { Text("删除", color = OrbitPalette.Rose, style = MaterialTheme.typography.labelSmall) }
+                                    TextButton(onClick = { AudioHub.play("click"); requestReplace(lv.deepCopy()) }) { Text(i18n("载入"), style = MaterialTheme.typography.labelSmall) }
+                                    TextButton(onClick = { AudioHub.play("click"); pendingDelete = lv.id }) { Text(i18n("删除"), color = OrbitPalette.Rose, style = MaterialTheme.typography.labelSmall) }
                                 }
                             }
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { closeLibrary() }) { Text("关闭") } },
+            confirmButton = { TextButton(onClick = { closeLibrary() }) { Text(i18n("关闭")) } },
         )
     }
     if (showImport) {
         AlertDialog(
             onDismissRequest = { showImport = false },
             containerColor = OrbitPalette.Card,
-            title = { Text("导入关卡特征码", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(i18n("导入关卡特征码"), style = MaterialTheme.typography.headlineSmall) },
             text = {
                 Column {
-                    Text("把别人分享的 SX1.… 特征码粘贴到这里，解析后会载入编辑器。", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
+                    Text(i18n("把别人分享的 SX1.… 特征码粘贴到这里，解析后会载入编辑器。"), style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = importText, onValueChange = { importText = it; importError = null },
-                        label = { Text("SX1. 特征码") }, singleLine = false,
+                        label = { Text(i18n("SX1. 特征码")) }, singleLine = false,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp, max = 120.dp),
                         textStyle = MaterialTheme.typography.bodySmall,
                     )
@@ -770,30 +772,30 @@ fun LevelEditorScreen(store: OrbitStore, onBack: () -> Unit, openLibraryInitiall
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                         val pasted = cm?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString() ?: ""
                         if (pasted.isNotBlank()) { importText = pasted; importError = null }
-                    }) { Text("从剪贴板粘贴") }
-                    TextButton(onClick = { parseImport() }) { Text("解析导入") }
+                    }) { Text(i18n("从剪贴板粘贴")) }
+                    TextButton(onClick = { parseImport() }) { Text(i18n("解析导入")) }
                 }
             },
-            dismissButton = { TextButton(onClick = { showImport = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { showImport = false }) { Text(i18n("取消")) } },
         )
     }
     if (pendingDelete != null) {
         val id = pendingDelete!!
-        val name = store.customLevels.firstOrNull { it.id == id }?.name ?: "该关卡"
+        val name = store.customLevels.firstOrNull { it.id == id }?.name ?: i18n("该关卡")
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             containerColor = OrbitPalette.Card,
-            title = { Text("删除“$name”？", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("删除前会自动备份全部数据，可在开发模式的备份中找回。", style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
+            title = { Text(i18n("删除“%s”？", "Delete “%s”?", name), style = MaterialTheme.typography.headlineSmall) },
+            text = { Text(i18n("删除前会自动备份全部数据，可在开发模式的备份中找回。"), style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
             confirmButton = {
                 TextButton(onClick = {
                     store.deleteCustomLevel(id)
                     pendingDelete = null
-                    notice = "已删除关卡"
+                    notice = i18n("已删除关卡")
                     noticeSeq++
-                }) { Text("删除", color = OrbitPalette.Rose) }
+                }) { Text(i18n("删除"), color = OrbitPalette.Rose) }
             },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(i18n("取消")) } },
         )
     }
 }

@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.ui
 
+import com.shuangxingguidao.game.core.i18n
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color as AColor
@@ -138,7 +140,7 @@ class GameFieldView(
                         }
                     }
                     onSound("recycle")
-                    onHint("行星已回收 +$lost")
+                    onHint(i18n("行星已回收 +%s", "Planet recycled +%s", lost))
                 }
                 updateTrails()
                 if (session.won && !winNotified) {
@@ -506,9 +508,9 @@ class GameFieldView(
             postInvalidateOnAnimation()
         } else {
             onSound("invalid")
-            if (session.hand <= 0 && session.ready == null) onHint("所有行星都已发射")
-            else if (!session.mapBounds().contains(wx, wy)) onHint("请在地图范围内放置行星")
-            else onHint("不能放在恒星上")
+            if (session.hand <= 0 && session.ready == null) onHint(i18n("所有行星都已发射"))
+            else if (!session.mapBounds().contains(wx, wy)) onHint(i18n("请在地图范围内放置行星"))
+            else onHint(i18n("不能放在恒星上"))
         }
     }
 
@@ -555,7 +557,7 @@ class GameFieldView(
                 emitUiState(true)
             }
         } else if (v == null) {
-            onHint("拉远一点蓄力，松手发射")
+            onHint(i18n("拉远一点蓄力，松手发射"))
         }
         joystickPointerId = -1
         joystickVector.set(0f, 0f)

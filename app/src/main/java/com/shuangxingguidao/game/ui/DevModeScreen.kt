@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.ui
 
+import com.shuangxingguidao.game.core.i18n
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -85,7 +87,7 @@ fun DevModeScreen(store: OrbitStore, onBack: () -> Unit) {
             return
         }
         errors = emptyList()
-        message = "已应用并自动备份。参数将在新的关卡/模拟中生效。"
+        message = i18n("已应用并自动备份。参数将在新的关卡/模拟中生效。")
         store.confirmSoon()
         backupsNonce++
         formGeneration++
@@ -114,15 +116,15 @@ fun DevModeScreen(store: OrbitStore, onBack: () -> Unit) {
         StarChartBackground(Modifier.fillMaxSize(), starDensity = 36, animationsEnabled = false)
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 24.dp, vertical = 8.dp)) {
             OrbitTopBar(
-                title = "开发者模式",
-                subtitle = "参数、特征码与回退 · 修改前自动备份",
+                title = i18n("开发者模式"),
+                subtitle = i18n("参数、特征码与回退 · 修改前自动备份"),
                 onBack = { if (draft != store.devConfig) confirmDiscard = true else onBack() },
                 actions = {
                     if (draft != store.devConfig) {
-                        OrbitOutlinedButton("放弃", { syncFromStore(); errors = emptyList() })
+                        OrbitOutlinedButton(i18n("放弃"), { syncFromStore(); errors = emptyList() })
                         Spacer(Modifier.width(8.dp))
                     }
-                    OrbitPrimaryButton("应用", { applyConfig(draft.copy(), "应用开发参数") })
+                    OrbitPrimaryButton(i18n("应用"), { applyConfig(draft.copy(), i18n("应用开发参数")) })
                 },
             )
             if (message != null) {
@@ -152,73 +154,73 @@ fun DevModeScreen(store: OrbitStore, onBack: () -> Unit) {
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(end = 4.dp)) {
                     key(formGeneration) {
-                        DevGroup("物理与关卡") {
-                            DevNumberField("引力倍率", draft.gravityMultiplier) { draft = draft.copy(gravityMultiplier = it ?: 1.0) }
-                            DevNumberField("恒星质量倍率", draft.starMassScaleMultiplier) { draft = draft.copy(starMassScaleMultiplier = it ?: 1.0) }
-                            DevNullableNumberField("恒星质量指数（留空 = 关卡值）", draft.starMassExponentOverride) { draft = draft.copy(starMassExponentOverride = it) }
-                            DevNullableNumberField("稳定秒数覆盖（留空 = 关卡值）", draft.stableSecondsOverride) { draft = draft.copy(stableSecondsOverride = it) }
-                            DevNumberField("行星半径倍率", draft.planetRadiusScale) { draft = draft.copy(planetRadiusScale = it ?: 1.0) }
-                            DevNumberField("发射速度倍率", draft.launchSpeedScale) { draft = draft.copy(launchSpeedScale = it ?: 1.0) }
-                            DevNumberField("物理步长（秒）", draft.physicsStep) { draft = draft.copy(physicsStep = it ?: draft.physicsStep) }
-                            DevIntField("每帧最大子步数", draft.maxSubSteps) { draft = draft.copy(maxSubSteps = it ?: draft.maxSubSteps) }
-                            DevIntField("最大恒星数", draft.maxStars) { draft = draft.copy(maxStars = it ?: draft.maxStars) }
-                            DevIntField("每关最大行星数", draft.maxPlanetsPerLevel) { draft = draft.copy(maxPlanetsPerLevel = it ?: draft.maxPlanetsPerLevel) }
-                            DevIntField("创造模式最大天体数", draft.maxCreatorBodies) { draft = draft.copy(maxCreatorBodies = it ?: draft.maxCreatorBodies) }
+                        DevGroup(i18n("物理与关卡")) {
+                            DevNumberField(i18n("引力倍率"), draft.gravityMultiplier) { draft = draft.copy(gravityMultiplier = it ?: 1.0) }
+                            DevNumberField(i18n("恒星质量倍率"), draft.starMassScaleMultiplier) { draft = draft.copy(starMassScaleMultiplier = it ?: 1.0) }
+                            DevNullableNumberField(i18n("恒星质量指数（留空 = 关卡值）"), draft.starMassExponentOverride) { draft = draft.copy(starMassExponentOverride = it) }
+                            DevNullableNumberField(i18n("稳定秒数覆盖（留空 = 关卡值）"), draft.stableSecondsOverride) { draft = draft.copy(stableSecondsOverride = it) }
+                            DevNumberField(i18n("行星半径倍率"), draft.planetRadiusScale) { draft = draft.copy(planetRadiusScale = it ?: 1.0) }
+                            DevNumberField(i18n("发射速度倍率"), draft.launchSpeedScale) { draft = draft.copy(launchSpeedScale = it ?: 1.0) }
+                            DevNumberField(i18n("物理步长（秒）"), draft.physicsStep) { draft = draft.copy(physicsStep = it ?: draft.physicsStep) }
+                            DevIntField(i18n("每帧最大子步数"), draft.maxSubSteps) { draft = draft.copy(maxSubSteps = it ?: draft.maxSubSteps) }
+                            DevIntField(i18n("最大恒星数"), draft.maxStars) { draft = draft.copy(maxStars = it ?: draft.maxStars) }
+                            DevIntField(i18n("每关最大行星数"), draft.maxPlanetsPerLevel) { draft = draft.copy(maxPlanetsPerLevel = it ?: draft.maxPlanetsPerLevel) }
+                            DevIntField(i18n("创造模式最大天体数"), draft.maxCreatorBodies) { draft = draft.copy(maxCreatorBodies = it ?: draft.maxCreatorBodies) }
                         }
-                        DevGroup("预测与镜头") {
-                            DevSwitch("预测轨迹", "蓄力时显示引力轨迹预览", draft.predictionEnabled) { draft = draft.copy(predictionEnabled = it) }
-                            DevSwitch("创造模式默认恒星互引", "新建创造场景时的默认开关", draft.starStarGravityDefault) { draft = draft.copy(starStarGravityDefault = it) }
-                            DevNullableNumberField("初始视野比例覆盖（留空 = 关卡值，推荐 1/9）", draft.initialViewFractionOverride) { draft = draft.copy(initialViewFractionOverride = it) }
-                            DevNullableNumberField("最大缩放倍数覆盖（留空 = 关卡值）", draft.maxZoomMultiplierOverride) { draft = draft.copy(maxZoomMultiplierOverride = it) }
-                            DevNumberField("轨迹预览时长（秒）", draft.trajectoryPreviewSeconds) { draft = draft.copy(trajectoryPreviewSeconds = it ?: draft.trajectoryPreviewSeconds) }
-                            DevIntField("预测点数量", draft.trajectoryPreviewSamples) { draft = draft.copy(trajectoryPreviewSamples = it ?: draft.trajectoryPreviewSamples) }
+                        DevGroup(i18n("预测与镜头")) {
+                            DevSwitch(i18n("预测轨迹"), i18n("蓄力时显示引力轨迹预览"), draft.predictionEnabled) { draft = draft.copy(predictionEnabled = it) }
+                            DevSwitch(i18n("创造模式默认恒星互引"), i18n("新建创造场景时的默认开关"), draft.starStarGravityDefault) { draft = draft.copy(starStarGravityDefault = it) }
+                            DevNullableNumberField(i18n("初始视野比例覆盖（留空 = 关卡值，推荐 1/9）"), draft.initialViewFractionOverride) { draft = draft.copy(initialViewFractionOverride = it) }
+                            DevNullableNumberField(i18n("最大缩放倍数覆盖（留空 = 关卡值）"), draft.maxZoomMultiplierOverride) { draft = draft.copy(maxZoomMultiplierOverride = it) }
+                            DevNumberField(i18n("轨迹预览时长（秒）"), draft.trajectoryPreviewSeconds) { draft = draft.copy(trajectoryPreviewSeconds = it ?: draft.trajectoryPreviewSeconds) }
+                            DevIntField(i18n("预测点数量"), draft.trajectoryPreviewSamples) { draft = draft.copy(trajectoryPreviewSamples = it ?: draft.trajectoryPreviewSamples) }
                         }
-                        DevGroup("外观、音频与调试") {
-                            DevNumberField("背景星点密度", draft.backgroundStarDensity) { draft = draft.copy(backgroundStarDensity = it ?: draft.backgroundStarDensity) }
-                            DevNumberField("轨迹线宽", draft.trailLineWidth) { draft = draft.copy(trailLineWidth = it ?: draft.trailLineWidth) }
-                            DevNumberField("音乐音量 0–1", draft.musicVolume) { draft = draft.copy(musicVolume = it ?: draft.musicVolume) }
-                            DevNumberField("音效音量 0–1", draft.sfxVolume) { draft = draft.copy(sfxVolume = it ?: draft.sfxVolume) }
-                            DevSwitch("显示恒星质量", "在恒星下方显示推导质量", draft.showStarMassLabels) { draft = draft.copy(showStarMassLabels = it) }
-                            DevSwitch("显示 FPS", "调试帧率与天体数量", draft.showFps) { draft = draft.copy(showFps = it) }
-                            DevSwitch("显示碰撞圆", "显示天体的实际碰撞半径", draft.showHitboxes) { draft = draft.copy(showHitboxes = it) }
-                            DevSwitch("减少动效", "降低部分背景动画", draft.reduceMotion) { draft = draft.copy(reduceMotion = it) }
+                        DevGroup(i18n("外观、音频与调试")) {
+                            DevNumberField(i18n("背景星点密度"), draft.backgroundStarDensity) { draft = draft.copy(backgroundStarDensity = it ?: draft.backgroundStarDensity) }
+                            DevNumberField(i18n("轨迹线宽"), draft.trailLineWidth) { draft = draft.copy(trailLineWidth = it ?: draft.trailLineWidth) }
+                            DevNumberField(i18n("音乐音量 0–1"), draft.musicVolume) { draft = draft.copy(musicVolume = it ?: draft.musicVolume) }
+                            DevNumberField(i18n("音效音量 0–1"), draft.sfxVolume) { draft = draft.copy(sfxVolume = it ?: draft.sfxVolume) }
+                            DevSwitch(i18n("显示恒星质量"), i18n("在恒星下方显示推导质量"), draft.showStarMassLabels) { draft = draft.copy(showStarMassLabels = it) }
+                            DevSwitch(i18n("显示 FPS"), i18n("调试帧率与天体数量"), draft.showFps) { draft = draft.copy(showFps = it) }
+                            DevSwitch(i18n("显示碰撞圆"), i18n("显示天体的实际碰撞半径"), draft.showHitboxes) { draft = draft.copy(showHitboxes = it) }
+                            DevSwitch(i18n("减少动效"), i18n("降低部分背景动画"), draft.reduceMotion) { draft = draft.copy(reduceMotion = it) }
                         }
                     }
                     Spacer(Modifier.height(20.dp))
                 }
                 Column(Modifier.width(290.dp).verticalScroll(rememberScrollState())) {
                     DevButtonRow {
-                        OrbitOutlinedButton("备份开发参数", {
-                            store.backupConfig("手动备份开发参数")
+                        OrbitOutlinedButton(i18n("备份开发参数"), {
+                            store.backupConfig(i18n("手动备份开发参数"))
                             backupsNonce++
-                            message = "已备份当前开发参数"
+                            message = i18n("已备份当前开发参数")
                         })
                     }
                     DevButtonRow {
-                        OrbitOutlinedButton("备份全部数据", {
-                            store.backupData("手动备份全部数据（进度/关卡/场景/设置）")
+                        OrbitOutlinedButton(i18n("备份全部数据"), {
+                            store.backupData(i18n("手动备份全部数据（进度/关卡/场景/设置）"))
                             backupsNonce++
-                            message = "已备份全部数据"
+                            message = i18n("已备份全部数据")
                         })
                     }
                     DevButtonRow {
-                        OrbitOutlinedButton("编辑原始 JSON", { jsonText = draft.toJson().toString(2); jsonError = null; showJson = true })
+                        OrbitOutlinedButton(i18n("编辑原始 JSON"), { jsonText = draft.toJson().toString(2); jsonError = null; showJson = true })
                     }
                     DevButtonRow {
-                        OrbitOutlinedButton("恢复默认参数", { confirmDefault = true })
+                        OrbitOutlinedButton(i18n("恢复默认参数"), { confirmDefault = true })
                     }
                     DevButtonRow {
-                        OrbitOutlinedButton("解锁全部冒险关卡", {
+                        OrbitOutlinedButton(i18n("解锁全部冒险关卡"), {
                             store.unlockAllLevels()
-                            message = "已解锁全部关卡"
+                            message = i18n("已解锁全部关卡")
                         })
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text("备份与回退", style = MaterialTheme.typography.titleSmall, color = OrbitPalette.Ink)
-                    Text("配置备份和全量数据可互相回退；恢复前会再次确认。", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
+                    Text(i18n("备份与回退"), style = MaterialTheme.typography.titleSmall, color = OrbitPalette.Ink)
+                    Text(i18n("配置备份和全量数据可互相回退；恢复前会再次确认。"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
                     Spacer(Modifier.height(6.dp))
                     if (backups.isEmpty()) {
-                        Text("还没有备份。应用参数时会自动创建配置备份。", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted, modifier = Modifier.padding(vertical = 8.dp))
+                        Text(i18n("还没有备份。应用参数时会自动创建配置备份。"), style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted, modifier = Modifier.padding(vertical = 8.dp))
                     } else {
                         for (b in backups.take(24)) {
                             BackupRow(b) { confirmRestore = b }
@@ -235,61 +237,61 @@ fun DevModeScreen(store: OrbitStore, onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmDefault = false },
             containerColor = OrbitPalette.Card,
-            title = { Text("恢复默认开发参数？", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("当前开发参数会先被自动备份，再恢复为当前版本的默认值。", style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
+            title = { Text(i18n("恢复默认开发参数？"), style = MaterialTheme.typography.headlineSmall) },
+            text = { Text(i18n("当前开发参数会先被自动备份，再恢复为当前版本的默认值。"), style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
             confirmButton = {
                 TextButton(onClick = {
-                    applyConfig(DevConfig(), "恢复默认开发参数")
+                    applyConfig(DevConfig(), i18n("恢复默认开发参数"))
                     confirmDefault = false
-                }) { Text("恢复", color = OrbitPalette.Rose) }
+                }) { Text(i18n("恢复"), color = OrbitPalette.Rose) }
             },
-            dismissButton = { TextButton(onClick = { confirmDefault = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { confirmDefault = false }) { Text(i18n("取消")) } },
         )
     }
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
             containerColor = OrbitPalette.Card,
-            title = { Text("放弃未应用的修改？", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("当前表单里还有未应用到本机的参数。", style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
+            title = { Text(i18n("放弃未应用的修改？"), style = MaterialTheme.typography.headlineSmall) },
+            text = { Text(i18n("当前表单里还有未应用到本机的参数。"), style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
             confirmButton = {
-                TextButton(onClick = { confirmDiscard = false; syncFromStore(); onBack() }) { Text("放弃并返回", color = OrbitPalette.Rose) }
+                TextButton(onClick = { confirmDiscard = false; syncFromStore(); onBack() }) { Text(i18n("放弃并返回"), color = OrbitPalette.Rose) }
             },
-            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("继续编辑") } },
+            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(i18n("继续编辑")) } },
         )
     }
     confirmRestore?.let { info ->
         AlertDialog(
             onDismissRequest = { confirmRestore = null },
             containerColor = OrbitPalette.Card,
-            title = { Text(if (info.kind == "data") "恢复全量数据备份？" else "恢复配置备份？", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("将回到 ${formatTimestamp(info.timestamp)} 的${if (info.kind == "data") "进度、关卡、场景、设置和开发配置" else "开发配置"}。恢复前会自动备份当前数据。", style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
+            title = { Text(if (info.kind == "data") i18n("恢复全量数据备份？") else i18n("恢复配置备份？"), style = MaterialTheme.typography.headlineSmall) },
+            text = { Text(i18n("将回到 %s 的%s。恢复前会自动备份当前数据。", "Restore data from %s for %s. Current data will be backed up automatically.", formatTimestamp(info.timestamp), if (info.kind == "data") i18n("进度、关卡、场景、设置和开发配置", "progress, levels, scenes, settings, and developer config") else i18n("开发配置", "developer config")), style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
             confirmButton = {
                 TextButton(onClick = {
                     val result = store.restoreBackup(info)
                     confirmRestore = null
                     result.onSuccess {
                         syncFromStore()
-                        applyConfig(store.devConfig.copy(), "恢复备份")
+                        applyConfig(store.devConfig.copy(), i18n("恢复备份"))
                         errors = emptyList()
-                        message = "已恢复备份"
+                        message = i18n("已恢复备份")
                     }.onFailure { e ->
-                        errors = listOf(e.message ?: "恢复备份失败")
+                        errors = listOf(e.message ?: i18n("恢复备份失败"))
                         message = null
                     }
-                }) { Text("恢复", color = OrbitPalette.Rose) }
+                }) { Text(i18n("恢复"), color = OrbitPalette.Rose) }
             },
-            dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text(i18n("取消")) } },
         )
     }
     if (showJson) {
         AlertDialog(
             onDismissRequest = { showJson = false },
             containerColor = OrbitPalette.Card,
-            title = { Text("原始参数 JSON", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(i18n("原始参数 JSON"), style = MaterialTheme.typography.headlineSmall) },
             text = {
                 Column {
-                    Text("直接编辑完整 DevConfig。应用前会做范围校验并自动备份。", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
+                    Text(i18n("直接编辑完整 DevConfig。应用前会做范围校验并自动备份。"), style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = jsonText, onValueChange = { jsonText = it; jsonError = null },
@@ -304,14 +306,14 @@ fun DevModeScreen(store: OrbitStore, onBack: () -> Unit) {
                     try {
                         val obj = JSONObject(jsonText)
                         val cfg = DevConfig.fromJson(obj)
-                        applyConfig(cfg, "应用原始 JSON 开发参数")
+                        applyConfig(cfg, i18n("应用原始 JSON 开发参数"))
                         if (errors.isEmpty()) showJson = false else jsonError = errors.joinToString("；")
                     } catch (e: Exception) {
-                        jsonError = "JSON 解析失败：${e.message}"
+                        jsonError = i18n("JSON 解析失败：%s", "JSON parse failed: %s", e.message ?: "")
                     }
-                }) { Text("应用") }
+                }) { Text(i18n("应用")) }
             },
-            dismissButton = { TextButton(onClick = { showJson = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { showJson = false }) { Text(i18n("取消")) } },
         )
     }
 }
@@ -412,12 +414,12 @@ private fun BackupRow(info: BackupInfo, onRestore: () -> Unit) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    (if (info.kind == "data") "全量数据" else "开发配置") + " · " + formatTimestamp(info.timestamp),
+                    (if (info.kind == "data") i18n("全量数据") else i18n("开发配置")) + " · " + formatTimestamp(info.timestamp),
                     style = MaterialTheme.typography.labelMedium, color = OrbitPalette.Ink,
                 )
                 Text(info.reason, style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted, maxLines = 2)
             }
-            TextButton(onClick = { AudioHub.play("click"); onRestore() }) { Text("恢复", color = OrbitPalette.Amber) }
+            TextButton(onClick = { AudioHub.play("click"); onRestore() }) { Text(i18n("恢复"), color = OrbitPalette.Amber) }
         }
     }
 }

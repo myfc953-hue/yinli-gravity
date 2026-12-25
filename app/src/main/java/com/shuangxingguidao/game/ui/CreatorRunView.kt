@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.ui
 
+import com.shuangxingguidao.game.core.i18n
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color as AColor
@@ -462,7 +464,7 @@ class CreatorRunView(
         if (dev.showFps) {
             textPaint.color = withAlpha(muted, 0.63f)
             textPaint.textSize = 11f * density
-            canvas.drawText("模拟 ${"%.1f".format(java.util.Locale.US, world.simulatedTime)} s", 14f * density, h - 14f * density, textPaint)
+            canvas.drawText(i18n("模拟 %.1f s", "Sim %.1f s", world.simulatedTime), 14f * density, h - 14f * density, textPaint)
         }
     }
 

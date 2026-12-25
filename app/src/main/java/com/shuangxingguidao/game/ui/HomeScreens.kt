@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.ui
 
+import com.shuangxingguidao.game.core.i18n
+
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -73,7 +75,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shuangxingguidao.game.audio.AudioHub
 import com.shuangxingguidao.game.core.BuiltinLevels
+import com.shuangxingguidao.game.core.AppLanguage
 import com.shuangxingguidao.game.core.DevConfig
+import com.shuangxingguidao.game.core.L10n
 import com.shuangxingguidao.game.core.EndlessSave
 import com.shuangxingguidao.game.core.LevelDef
 import com.shuangxingguidao.game.data.AppSettings
@@ -109,7 +113,7 @@ fun HomeScreen(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
             AiryHeader(
-                title = "引力",
+                title = i18n("引力"),
                 subtitle = "GRAVITY",
                 onBack = null,
                 modifier = Modifier.fillMaxWidth().weight(0.25f),
@@ -131,8 +135,8 @@ fun HomeScreen(
                         Modifier.padding(end = 22.dp, top = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        SoftIconButton(Icons.Outlined.Info, "软件信息", onInfo, size = 36)
-                        SoftIconButton(Icons.Outlined.Settings, "设置", onSettings, size = 36)
+                        SoftIconButton(Icons.Outlined.Info, i18n("软件信息"), onInfo, size = 36)
+                        SoftIconButton(Icons.Outlined.Settings, i18n("设置"), onSettings, size = 36)
                     }
                 },
             )
@@ -143,14 +147,14 @@ fun HomeScreen(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     CompactModeButton(
-                        title = "冒险 / ADVENTURE",
-                        subtitle = if (completed > 0) "已通关 $completed / 10" else "十关 · 顺序解锁",
+                        title = i18n("冒险 / ADVENTURE"),
+                        subtitle = if (completed > 0) i18n("已通关 %s / 10", "Cleared %s / 10", completed) else i18n("十关 · 顺序解锁", "10 levels · in order"),
                         accent = OrbitPalette.Amber,
                         onClick = onAdventure,
                     )
                     CompactModeButton(
-                        title = "沙盒 / SANDBOX",
-                        subtitle = "关卡 ${store.customLevels.size} · 场景 ${store.scenarios.size}",
+                        title = i18n("沙盒 / SANDBOX"),
+                        subtitle = i18n("关卡 %s · 场景 %s", "Levels %s · Scenes %s", store.customLevels.size, store.scenarios.size),
                         accent = OrbitPalette.Azure,
                         onClick = onSandbox,
                     )
@@ -189,7 +193,7 @@ private fun AiryHeader(
         }
         if (onBack != null) {
             SoftIconButton(
-                Icons.AutoMirrored.Filled.ArrowBack, "返回", onBack,
+                Icons.AutoMirrored.Filled.ArrowBack, i18n("返回"), onBack,
                 modifier = Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 10.dp),
                 size = 36,
             )
@@ -239,9 +243,9 @@ private fun CompactLevelTile(
     modifier: Modifier = Modifier,
 ) {
     val statusText = when {
-        completed -> "已通关"
-        unlocked -> "未通关"
-        else -> "未解锁"
+        completed -> i18n("已通关")
+        unlocked -> i18n("未通关")
+        else -> i18n("未解锁")
     }
     val statusColor = when {
         completed -> OrbitPalette.Sage
@@ -270,9 +274,9 @@ private fun CompactLevelTile(
                 Text(statusText, style = MaterialTheme.typography.labelSmall, color = statusColor, maxLines = 1)
                 Spacer(Modifier.weight(1f))
                 if (completed) {
-                    Icon(Icons.Filled.CheckCircle, "已通关", tint = OrbitPalette.Sage, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Filled.CheckCircle, i18n("已通关"), tint = OrbitPalette.Sage, modifier = Modifier.size(14.dp))
                 } else if (!unlocked) {
-                    Icon(Icons.Filled.Lock, "未解锁", tint = OrbitPalette.Faint, modifier = Modifier.size(13.dp))
+                    Icon(Icons.Filled.Lock, i18n("未解锁"), tint = OrbitPalette.Faint, modifier = Modifier.size(13.dp))
                 }
             }
             Text(
@@ -284,17 +288,17 @@ private fun CompactLevelTile(
             )
             if (completed) {
                 Text(
-                    "最短 ${bestSeconds?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: "--"}s",
+                    i18n("最短 %ss", "Best %ss", bestSeconds?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: "--"),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                     color = OrbitPalette.Muted, maxLines = 1,
                 )
                 Text(
-                    "最长 ${longestSeconds?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: "--"}s",
+                    i18n("最长 %ss", "Longest %ss", longestSeconds?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: "--"),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                     color = OrbitPalette.Muted, maxLines = 1,
                 )
             } else if (unlocked) {
-                Text("点击进入", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), color = OrbitPalette.Muted)
+                Text(i18n("点击进入"), style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), color = OrbitPalette.Muted)
             }
         }
     }
@@ -444,8 +448,8 @@ fun AdventureScreen(
         )
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             AiryHeader(
-                title = "冒险",
-                subtitle = "已通关 $completed / 10 · 已解锁 $unlocked / 10",
+                title = i18n("冒险"),
+                subtitle = i18n("已通关 %s / 10 · 已解锁 %s / 10", "Cleared %s / 10 · Unlocked %s / 10", completed, unlocked),
                 onBack = onBack,
                 modifier = Modifier.fillMaxWidth().weight(0.25f),
             )
@@ -483,7 +487,7 @@ fun AdventureScreen(
                                                 menuLevel = level
                                             } else {
                                                 AudioHub.play("invalid")
-                                                Toast.makeText(context, "先完成上一关", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, i18n("先完成上一关"), Toast.LENGTH_SHORT).show()
                                             }
                                         },
                                     )
@@ -505,26 +509,26 @@ fun AdventureScreen(
             containerColor = OrbitPalette.Card,
             title = {
                 Text(
-                    if (index >= 0) "第 ${index + 1} 关 · ${menu.name}" else menu.name,
+                    if (index >= 0) i18n("第 %s 关 · %s", "Level %s · %s", index + 1, menu.name) else menu.name,
                     style = MaterialTheme.typography.headlineSmall,
                 )
             },
             text = {
                 Column(Modifier.fillMaxWidth()) {
                     Text(
-                        "选择继续某个无尽存档，或重新开始。",
+                        i18n("选择继续某个无尽存档，或重新开始。"),
                         style = MaterialTheme.typography.bodySmall,
                         color = OrbitPalette.Muted,
                     )
                     Text(
-                        "每关最多保留 5 份，最长连续稳定的一份会优先保留；重新开始不会删除已有存档。",
+                        i18n("每关最多保留 5 份，最长连续稳定的一份会优先保留；重新开始不会删除已有存档。"),
                         style = MaterialTheme.typography.labelSmall,
                         color = OrbitPalette.Faint,
                     )
                     Spacer(Modifier.height(10.dp))
                     if (saves.isEmpty()) {
                         Text(
-                            "还没有无尽存档。进入无尽模式后点“保存”即可记录当前行星。",
+                            i18n("还没有无尽存档。进入无尽模式后点“保存”即可记录当前行星。"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = OrbitPalette.Muted,
                         )
@@ -550,24 +554,24 @@ fun AdventureScreen(
                                     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
-                                                "连续稳定 ${String.format(java.util.Locale.US, "%.1f", save.longestStableSeconds)}s",
+                                                i18n("连续稳定 %.1fs", "Stable %.1fs", save.longestStableSeconds),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 color = OrbitPalette.Ink,
                                             )
                                             if (saveIndex == 0) {
                                                 Spacer(Modifier.width(8.dp))
-                                                PillLabel("最长", OrbitPalette.Amber)
+                                                PillLabel(i18n("最长"), OrbitPalette.Amber)
                                             }
                                         }
                                         Spacer(Modifier.height(2.dp))
                                         Text(
-                                            "总用时 ${String.format(java.util.Locale.US, "%.1f", save.elapsedTime)}s · 在轨 ${save.planets.size} 颗 · 待发射 ${save.hand + (if (save.ready != null) 1 else 0)} 颗",
+                                            i18n("总用时 %.1fs · 在轨 %s 颗 · 待发射 %s 颗", "Total %.1fs · In orbit %s · Queued %s", save.elapsedTime, save.planets.size, save.hand + (if (save.ready != null) 1 else 0)),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = OrbitPalette.Muted,
                                             maxLines = 2,
                                         )
                                         Text(
-                                            "保存于 $date",
+                                            i18n("保存于 %s", "Saved %s", date),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = OrbitPalette.Faint,
                                         )
@@ -583,10 +587,10 @@ fun AdventureScreen(
                     AudioHub.play("click")
                     menuLevel = null
                     onPlayLevel(menu.id, null)
-                }) { Text("重新开始") }
+                }) { Text(i18n("重新开始")) }
             },
             dismissButton = {
-                TextButton(onClick = { menuLevel = null }) { Text("取消") }
+                TextButton(onClick = { menuLevel = null }) { Text(i18n("取消")) }
             },
         )
     }
@@ -617,9 +621,9 @@ private fun LevelCard(
                 )
                 Spacer(Modifier.weight(1f))
                 if (completed) {
-                    Icon(Icons.Filled.CheckCircle, "已通关", tint = OrbitPalette.Sage, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.CheckCircle, i18n("已通关"), tint = OrbitPalette.Sage, modifier = Modifier.size(18.dp))
                 } else if (!unlocked) {
-                    Icon(Icons.Filled.Lock, "未解锁", tint = OrbitPalette.Faint, modifier = Modifier.size(17.dp))
+                    Icon(Icons.Filled.Lock, i18n("未解锁"), tint = OrbitPalette.Faint, modifier = Modifier.size(17.dp))
                 } else {
                     PillLabel("NEW", OrbitPalette.Amber)
                 }
@@ -630,12 +634,12 @@ private fun LevelCard(
             Text(level.name, style = MaterialTheme.typography.headlineMedium, color = OrbitPalette.Ink)
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                PillLabel("${level.stars.size} 恒星", OrbitPalette.Violet)
-                PillLabel("${level.planetCount} 行星", OrbitPalette.Azure)
+                PillLabel(i18n("%s 恒星", "%s stars", level.stars.size), OrbitPalette.Violet)
+                PillLabel(i18n("%s 行星", "%s planets", level.planetCount), OrbitPalette.Azure)
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                if (!unlocked) "完成上一关后解锁" else if (completed) "最佳 ${bestSeconds?.let { "%.1f".format(java.util.Locale.US, it) } ?: "--"} 秒" else "点击进入关卡",
+                if (!unlocked) i18n("完成上一关后解锁", "Clear previous level") else if (completed) i18n("最佳 %s 秒", "Best %s s", bestSeconds?.let { "%.1f".format(java.util.Locale.US, it) } ?: "--") else i18n("点击进入关卡", "Tap to play"),
                 style = MaterialTheme.typography.labelMedium, color = OrbitPalette.Muted, maxLines = 1,
             )
         }
@@ -705,8 +709,8 @@ fun SandboxScreen(
         )
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             AiryHeader(
-                title = "沙盒",
-                subtitle = "选择一种方式摆弄引力",
+                title = i18n("沙盒"),
+                subtitle = i18n("选择一种方式摆弄引力"),
                 onBack = onBack,
                 modifier = Modifier.fillMaxWidth().weight(0.25f),
             )
@@ -717,14 +721,14 @@ fun SandboxScreen(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     CompactModeButton(
-                        title = "制作关卡",
-                        subtitle = "编辑恒星与行星",
+                        title = i18n("制作关卡"),
+                        subtitle = i18n("编辑恒星与行星"),
                         accent = OrbitPalette.Sage,
                         onClick = { AudioHub.play("click"); onLevelEditor() },
                     )
                     CompactModeButton(
-                        title = "创造模式",
-                        subtitle = "给天体初速度并运行",
+                        title = i18n("创造模式"),
+                        subtitle = i18n("给天体初速度并运行"),
                         accent = OrbitPalette.Violet,
                         onClick = { AudioHub.play("click"); onCreator() },
                     )
@@ -734,9 +738,9 @@ fun SandboxScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text("我的作品", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Faint, letterSpacing = 1.sp)
-                    LibraryLink("我的关卡", store.customLevels.size) { onLevelLibrary() }
-                    LibraryLink("我的场景", store.scenarios.size) { onSceneLibrary() }
+                    Text(i18n("我的作品"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Faint, letterSpacing = 1.sp)
+                    LibraryLink(i18n("我的关卡"), store.customLevels.size) { onLevelLibrary() }
+                    LibraryLink(i18n("我的场景"), store.scenarios.size) { onSceneLibrary() }
                 }
             }
         }
@@ -791,7 +795,7 @@ private fun SandboxCard(
             Text(description, style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("打开编辑器", style = MaterialTheme.typography.labelLarge, color = OrbitPalette.Ink)
+                Text(i18n("打开编辑器"), style = MaterialTheme.typography.labelLarge, color = OrbitPalette.Ink)
                 Spacer(Modifier.weight(1f))
                 Surface(shape = CircleShape, color = OrbitPalette.Ink, modifier = Modifier.size(34.dp)) {
                     Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.PlayArrow, null, tint = OrbitPalette.OnInk, modifier = Modifier.size(18.dp)) }
@@ -880,6 +884,7 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
         settings = newSettings
         store.profile.settings = newSettings
         store.saveProfile()
+        L10n.setLanguage(newSettings.language)
         OrbitPalette.setDarkMode(newSettings.darkTheme)
         AudioHub.update(newSettings, store.devConfig)
     }
@@ -901,8 +906,8 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 30.dp, vertical = 8.dp),
         ) {
             AiryHeader(
-                title = "设置",
-                subtitle = "偏好与本地数据",
+                title = i18n("设置"),
+                subtitle = i18n("偏好与本地数据"),
                 onBack = onBack,
                 modifier = Modifier.fillMaxWidth().weight(0.25f),
             )
@@ -913,18 +918,18 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
                 Column(
                     Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(end = 2.dp),
                 ) {
-                    SettingsSectionTitle("操作手感与拖尾")
+                    SettingsSectionTitle(i18n("操作手感与拖尾"))
                     PaperPanel(Modifier.fillMaxWidth(), padding = 8) {
                         Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
                             SettingSwitch(
-                                "反向弹弓",
-                                "开启：向反方向拉、朝反方向发射",
+                                i18n("反向弹弓"),
+                                i18n("开启：向反方向拉、朝反方向发射"),
                                 dev.reverseSlingshot,
                             ) { applyDev(dev.copy(reverseSlingshot = it)) }
                             ThinDivider()
                             SettingSlider(
-                                title = "摇杆灵敏度",
-                                description = "越小越细腻；满速需要拉得更远",
+                                title = i18n("摇杆灵敏度"),
+                                description = i18n("越小越细腻；满速需要拉得更远"),
                                 value = dev.launchSensitivity,
                                 minValue = 0.25,
                                 maxValue = 2.0,
@@ -934,8 +939,8 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
                             )
                             ThinDivider()
                             SettingSlider(
-                                title = "发射功率曲线",
-                                description = "越大，中低速段越细腻",
+                                title = i18n("发射功率曲线"),
+                                description = i18n("越大，中低速段越细腻"),
                                 value = dev.launchPowerCurve,
                                 minValue = 0.2,
                                 maxValue = 4.0,
@@ -945,8 +950,8 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
                             )
                             ThinDivider()
                             SettingSlider(
-                                title = "摇杆死区",
-                                description = "小于该幅度的拉动不发射",
+                                title = i18n("摇杆死区"),
+                                description = i18n("小于该幅度的拉动不发射"),
                                 value = dev.launchDeadzone,
                                 minValue = 0.0,
                                 maxValue = 0.8,
@@ -956,8 +961,8 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
                             )
                             ThinDivider()
                             SettingSlider(
-                                title = "摇杆半径",
-                                description = "左下摇杆可拖动的最大半径",
+                                title = i18n("摇杆半径"),
+                                description = i18n("左下摇杆可拖动的最大半径"),
                                 value = dev.joystickRadiusDp,
                                 minValue = 24.0,
                                 maxValue = 200.0,
@@ -967,28 +972,28 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
                             )
                             ThinDivider()
                             SettingSlider(
-                                title = "拖尾时长",
-                                description = "行星拖尾与创造模式恒星拖尾共用的显示时间",
+                                title = i18n("拖尾时长"),
+                                description = i18n("行星拖尾与创造模式恒星拖尾共用的显示时间"),
                                 value = settings.trailSeconds,
                                 minValue = 0.5,
                                 maxValue = 10.0,
-                                valueText = String.format(java.util.Locale.US, "%.1f 秒", settings.trailSeconds),
+                                valueText = String.format(java.util.Locale.US, i18n("%.1f 秒"), settings.trailSeconds),
                                 onValueChange = { settings = settings.copy(trailSeconds = it) },
                                 onValueChangeFinished = { apply(settings) },
                             )
                         }
                     }
                     Spacer(Modifier.height(14.dp))
-                    SettingsSectionTitle("编辑器")
+                    SettingsSectionTitle(i18n("编辑器"))
                     PaperPanel(Modifier.fillMaxWidth(), padding = 8) {
                         Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                            SettingSwitch("关卡编辑器默认显示网格", "进入制作关卡时默认打开网格", settings.gridDefault) {
+                            SettingSwitch(i18n("关卡编辑器默认显示网格"), i18n("进入制作关卡时默认打开网格"), settings.gridDefault) {
                                 apply(settings.copy(gridDefault = it))
                             }
                         }
                     }
                     Spacer(Modifier.height(14.dp))
-                    SettingsSectionTitle("数据与关于")
+                    SettingsSectionTitle(i18n("数据与关于"))
                     PaperPanel(Modifier.fillMaxWidth(), padding = 8) {
                         Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
                             Row(
@@ -1000,8 +1005,8 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
                                 Icon(Icons.Filled.Refresh, null, tint = OrbitPalette.Rose)
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text("重置冒险进度", style = MaterialTheme.typography.titleSmall)
-                                    Text("清空通关、最短通关、最长运行、无尽存档与解锁进度，不影响作品、贴图和编辑设置", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
+                                    Text(i18n("重置冒险进度"), style = MaterialTheme.typography.titleSmall)
+                                    Text(i18n("清空通关、最短通关、最长运行、无尽存档与解锁进度，不影响作品、贴图和编辑设置"), style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
                                 }
                             }
                             ThinDivider()
@@ -1011,50 +1016,72 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
                             ) {
                                 Icon(Icons.Outlined.Info, null, tint = OrbitPalette.Azure)
                                 Spacer(Modifier.width(12.dp))
-                                Text("玩法说明与软件信息", style = MaterialTheme.typography.titleSmall)
+                                Text(i18n("玩法说明与软件信息"), style = MaterialTheme.typography.titleSmall)
                                 Spacer(Modifier.weight(1f))
-                                Text("查看", style = MaterialTheme.typography.labelMedium, color = OrbitPalette.Muted)
+                                Text(i18n("查看"), style = MaterialTheme.typography.labelMedium, color = OrbitPalette.Muted)
                             }
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text("引力 · 版本 2.3.5 · 原生 Android", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Faint)
+                    Text(i18n("引力 · 版本 2.4.5 · 原生 Android"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Faint)
                     Spacer(Modifier.height(16.dp))
                 }
                 Column(
                     Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 2.dp),
                 ) {
-                    SettingsSectionTitle("声音与动效")
+                    SettingsSectionTitle(i18n("语言"))
+                    PaperPanel(Modifier.fillMaxWidth(), padding = 8) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(i18n("界面语言"), style = MaterialTheme.typography.titleSmall)
+                                Text(i18n("切换后立即生效"), style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                EditorChip(i18n("中文"), settings.language == AppLanguage.ZH) {
+                                    apply(settings.copy(language = AppLanguage.ZH))
+                                }
+                                EditorChip("English", settings.language == AppLanguage.EN) {
+                                    apply(settings.copy(language = AppLanguage.EN))
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    SettingsSectionTitle(i18n("声音与动效"))
                     PaperPanel(Modifier.fillMaxWidth(), padding = 8) {
                         Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                            SettingSwitch("背景音乐", "轻柔的原创循环音乐；切到后台自动暂停", settings.musicOn) {
+                            SettingSwitch(i18n("背景音乐"), i18n("轻柔的原创循环音乐；切到后台自动暂停"), settings.musicOn) {
                                 apply(settings.copy(musicOn = it))
                             }
                             ThinDivider()
-                            SettingSwitch("音效", "点击、放置、发射、回收和通关提示音", settings.sfxOn) {
+                            SettingSwitch(i18n("音效"), i18n("点击、放置、发射、回收和通关提示音"), settings.sfxOn) {
                                 apply(settings.copy(sfxOn = it))
                             }
                             ThinDivider()
-                            SettingSwitch("减少动效", "关闭首页星尘和部分背景动画", settings.reduceMotion) {
+                            SettingSwitch(i18n("减少动效"), i18n("关闭首页星尘和部分背景动画"), settings.reduceMotion) {
                                 apply(settings.copy(reduceMotion = it))
                             }
                         }
                     }
                     Spacer(Modifier.height(14.dp))
-                    SettingsSectionTitle("外观与提示")
+                    SettingsSectionTitle(i18n("外观与提示"))
                     PaperPanel(Modifier.fillMaxWidth(), padding = 8) {
                         Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
                             SettingSwitch(
-                                "深色模式",
-                                "切换深浅外观；行星、恒星、地图和编辑器颜色同步适配",
+                                i18n("深色模式"),
+                                i18n("切换深浅外观；行星、恒星、地图和编辑器颜色同步适配"),
                                 settings.darkTheme,
                             ) {
                                 apply(settings.copy(darkTheme = it))
                             }
                             ThinDivider()
                             SettingSwitch(
-                                "引力场线条",
-                                "在恒星周围绘制克制的引力井等高线和透镜光环",
+                                i18n("引力场线条"),
+                                i18n("在恒星周围绘制克制的引力井等高线和透镜光环"),
                                 settings.showGravityFields,
                             ) {
                                 apply(settings.copy(showGravityFields = it))
@@ -1065,19 +1092,19 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("提示轨道", style = MaterialTheme.typography.titleSmall)
+                                    Text(i18n("提示轨道"), style = MaterialTheme.typography.titleSmall)
                                     Text(
-                                        "圆周轨道显示完整稳定绕行；预览轨迹使用旧版短预览提示。",
+                                        i18n("圆周轨道显示完整稳定绕行；预览轨迹使用旧版短预览提示。"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = OrbitPalette.Muted,
                                     )
                                 }
                                 Spacer(Modifier.width(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    EditorChip("圆周轨道", settings.hintOrbitStyle == HintOrbitStyle.ORBIT) {
+                                    EditorChip(i18n("圆周轨道"), settings.hintOrbitStyle == HintOrbitStyle.ORBIT) {
                                         apply(settings.copy(hintOrbitStyle = HintOrbitStyle.ORBIT))
                                     }
-                                    EditorChip("预览轨迹", settings.hintOrbitStyle == HintOrbitStyle.PREVIEW) {
+                                    EditorChip(i18n("预览轨迹"), settings.hintOrbitStyle == HintOrbitStyle.PREVIEW) {
                                         apply(settings.copy(hintOrbitStyle = HintOrbitStyle.PREVIEW))
                                     }
                                 }
@@ -1085,7 +1112,7 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
                         }
                     }
                     Spacer(Modifier.height(14.dp))
-                    SettingsSectionTitle("天体贴图")
+                    SettingsSectionTitle(i18n("天体贴图"))
                     TextureSettingsSection(store, settings) { apply(it) }
                     Spacer(Modifier.height(16.dp))
                 }
@@ -1096,16 +1123,16 @@ fun SettingsScreen(store: OrbitStore, onBack: () -> Unit, onInfo: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             containerColor = OrbitPalette.Card,
-            title = { Text("重置冒险进度？", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("将清空 10 个内置关卡的已通关、最短通关、最长运行记录、无尽存档与解锁进度；关卡作品、贴图和编辑设置不受影响。", style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
+            title = { Text(i18n("重置冒险进度？"), style = MaterialTheme.typography.headlineSmall) },
+            text = { Text(i18n("将清空 10 个内置关卡的已通关、最短通关、最长运行记录、无尽存档与解锁进度；关卡作品、贴图和编辑设置不受影响。"), style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
             confirmButton = {
                 TextButton(onClick = {
                     AudioHub.play("click")
                     store.resetProgress()
                     confirmReset = false
-                }) { Text("重置", color = OrbitPalette.Rose) }
+                }) { Text(i18n("重置"), color = OrbitPalette.Rose) }
             },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(i18n("取消")) } },
         )
     }
 }
@@ -1190,8 +1217,8 @@ fun InfoScreen(onBack: () -> Unit) {
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 30.dp, vertical = 8.dp),
         ) {
             AiryHeader(
-                title = "软件信息",
-                subtitle = "引力 · 2.3.5",
+                title = i18n("软件信息"),
+                subtitle = i18n("引力 · 2.4.5"),
                 onBack = onBack,
                 modifier = Modifier.fillMaxWidth().weight(0.25f),
             )
@@ -1207,34 +1234,34 @@ fun InfoScreen(onBack: () -> Unit) {
                     }
                     Spacer(Modifier.width(16.dp))
                     Column {
-                        Text("引力", style = MaterialTheme.typography.headlineLarge)
-                        Text("Version 2.3.5 · 原生 Android", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
+                        Text(i18n("引力"), style = MaterialTheme.typography.headlineLarge)
+                        Text(i18n("Version 2.4.5 · 原生 Android"), style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
                     }
                 }
                 Spacer(Modifier.height(16.dp))
                 PaperPanel(Modifier.fillMaxWidth(), padding = 8) {
                     Column(Modifier.padding(14.dp)) {
-                        InfoHeading("玩法")
-                        InfoBody("冒险：点击地图放置行星；拖动左下角摇杆反方向蓄力发射，蓄力时顶部会显示当前初速。未发射行星存在时物理暂停，全部发射后连续稳定 5 秒过关。行星撞恒星或飞出边界会被回收并返还到手中，没有失败。通关后可继续游玩，行星回收会清零连续计时，并记录最长连续稳定时间。每关可确认后显示参考提示；提示轨道可在设置中切换为稳定圆周轨道或旧版短预览；无尽模式中可保存当前全部行星状态，之后从关卡二级菜单读取存档或重新开始。")
+                        InfoHeading(i18n("玩法"))
+                        InfoBody(i18n("冒险：点击地图放置行星；拖动左下角摇杆反方向蓄力发射，蓄力时顶部会显示当前初速。未发射行星存在时物理暂停，全部发射后连续稳定 5 秒过关。行星撞恒星或飞出边界会被回收并返还到手中，没有失败。通关后可继续游玩，行星回收会清零连续计时，并记录最长连续稳定时间。每关可确认后显示参考提示；提示轨道可在设置中切换为稳定圆周轨道或旧版短预览；无尽模式中可保存当前全部行星状态，之后从关卡二级菜单读取存档或重新开始。"))
                         Spacer(Modifier.height(10.dp))
-                        InfoHeading("操作")
-                        InfoBody("双指缩放和平移地图。蓄力时显示预测轨迹。关卡编辑器为整屏画布，工具和属性以可收起的胶囊浮层呈现；可放置恒星、直接输入半径、切换网格、试玩、撤销/重做，并通过特征码分享。")
+                        InfoHeading(i18n("操作"))
+                        InfoBody(i18n("双指缩放和平移地图。蓄力时显示预测轨迹。关卡编辑器为整屏画布，工具和属性以可收起的胶囊浮层呈现；可放置恒星、直接输入半径、切换网格、试玩、撤销/重做，并通过特征码分享。"))
                         Spacer(Modifier.height(10.dp))
-                        InfoHeading("创造模式")
-                        InfoBody("为恒星和行星设置初速度后运行；行星之间没有引力也不碰撞，撞恒星会消失，恒星互撞一起消失。属性/天体胶囊面板可选中、删除和跟踪天体，并可切换恒星互引与 0.25×–10× 时间流速。")
+                        InfoHeading(i18n("创造模式"))
+                        InfoBody(i18n("为恒星和行星设置初速度后运行；行星之间没有引力也不碰撞，撞恒星会消失，恒星互撞一起消失。属性/天体胶囊面板可选中、删除和跟踪天体，并可切换恒星互引与 0.25×–10× 时间流速。"))
                     }
                 }
                 Spacer(Modifier.height(14.dp))
                 PaperPanel(Modifier.fillMaxWidth(), padding = 8) {
                     Column(Modifier.padding(14.dp)) {
-                        InfoHeading("隐私与离线")
-                        InfoBody("本应用完全离线运行，不申请网络、存储或振动权限，不上传任何数据。进度、自建关卡、场景和自选贴图只保存在本机应用私有目录；自选贴图通过系统文件选择器读取，分享时由你主动复制特征码。")
+                        InfoHeading(i18n("隐私与离线"))
+                        InfoBody(i18n("本应用完全离线运行，不申请网络、存储或振动权限，不上传任何数据。进度、自建关卡、场景和自选贴图只保存在本机应用私有目录；自选贴图通过系统文件选择器读取，分享时由你主动复制特征码。"))
                         Spacer(Modifier.height(10.dp))
-                        InfoBody("背景音乐和音效为本地合成的原创音频。")
+                        InfoBody(i18n("背景音乐和音效为本地合成的原创音频。"))
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                Text("© 2026 引力", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Faint)
+                Text(i18n("© 2026 引力"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Faint)
             }
         }
     }

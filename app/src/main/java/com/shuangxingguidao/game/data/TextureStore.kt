@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.data
 
+import com.shuangxingguidao.game.core.i18n
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -49,8 +51,8 @@ class TextureStore(context: Context) {
         try {
             resolver.openInputStream(uri)?.use { input ->
                 FileOutputStream(temp).use { output -> input.copyTo(output) }
-            } ?: error("无法读取图片")
-            if (temp.length() == 0L) error("图片为空")
+            } ?: error(i18n("无法读取图片"))
+            if (temp.length() == 0L) error(i18n("图片为空"))
 
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(temp.absolutePath, bounds)
@@ -67,7 +69,7 @@ class TextureStore(context: Context) {
             } else {
                 null
             }
-            val bitmap = decoded ?: decodeWithImageDecoder(temp, kind.maxSize) ?: error("无法解码图片")
+            val bitmap = decoded ?: decodeWithImageDecoder(temp, kind.maxSize) ?: error(i18n("无法解码图片"))
             val cropSize = max(1, min(bitmap.width, bitmap.height))
             val cropped = Bitmap.createBitmap(
                 bitmap, (bitmap.width - cropSize) / 2, (bitmap.height - cropSize) / 2, cropSize, cropSize,
@@ -132,7 +134,7 @@ class TextureStore(context: Context) {
         // Validate before persisting, then keep the compressed bytes already supplied by a backup.
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("备份贴图无效")
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error(i18n("备份贴图无效"))
         val target = fileFor(kind)
         val tmp = File(dir, kind.fileName + ".restore.tmp")
         tmp.writeBytes(bytes)

@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game
 
+import com.shuangxingguidao.game.core.i18n
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +17,7 @@ import androidx.compose.runtime.setValue
 import com.shuangxingguidao.game.audio.AudioHub
 import com.shuangxingguidao.game.core.BuiltinLevels
 import com.shuangxingguidao.game.core.EndlessSave
+import com.shuangxingguidao.game.core.L10n
 import com.shuangxingguidao.game.data.OrbitStore
 import com.shuangxingguidao.game.ui.AdventureScreen
 import com.shuangxingguidao.game.ui.CreatorScreen
@@ -52,6 +55,7 @@ fun OrbitApp(store: OrbitStore) {
     LaunchedEffect(revision) {
         AudioHub.update(store.profile.settings, store.devConfig)
         OrbitPalette.setDarkMode(store.profile.settings.darkTheme)
+        L10n.setLanguage(store.profile.settings.language)
     }
     LaunchedEffect(Unit) {
         if (store.pendingConfigConfirm) store.confirmSoon()
@@ -104,7 +108,7 @@ fun OrbitApp(store: OrbitStore) {
                     store = store,
                     applyProgress = true,
                     customPlaytest = false,
-                    exitLabel = "返回关卡",
+                    exitLabel = i18n("返回关卡"),
                     onExit = { pop() },
                     onNext = { nextId ->
                         if (stack.isNotEmpty()) stack[stack.lastIndex] = OrbitScreen.Game(nextId)
@@ -124,18 +128,18 @@ fun OrbitApp(store: OrbitStore) {
         AlertDialog(
             onDismissRequest = { bootWarning = null },
             containerColor = OrbitPalette.Card,
-            title = { Text("启动提示", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(i18n("启动提示"), style = MaterialTheme.typography.headlineSmall) },
             text = { Text(bootWarning ?: "", style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted) },
-            confirmButton = { TextButton(onClick = { bootWarning = null }) { Text("知道了") } },
+            confirmButton = { TextButton(onClick = { bootWarning = null }) { Text(i18n("知道了")) } },
         )
     }
     if (showSafeModeInfo) {
         AlertDialog(
             onDismissRequest = { showSafeModeInfo = false },
             containerColor = OrbitPalette.Card,
-            title = { Text("安全模式", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("开发参数未通过启动确认，已自动恢复。", color = OrbitPalette.Muted) },
-            confirmButton = { TextButton(onClick = { showSafeModeInfo = false }) { Text("好") } },
+            title = { Text(i18n("安全模式"), style = MaterialTheme.typography.headlineSmall) },
+            text = { Text(i18n("开发参数未通过启动确认，已自动恢复。"), color = OrbitPalette.Muted) },
+            confirmButton = { TextButton(onClick = { showSafeModeInfo = false }) { Text(i18n("好")) } },
         )
     }
 }

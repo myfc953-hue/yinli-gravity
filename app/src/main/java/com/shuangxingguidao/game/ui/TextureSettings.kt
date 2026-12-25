@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.ui
 
+import com.shuangxingguidao.game.core.i18n
+
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -61,9 +63,9 @@ fun TextureSettingsSection(
                     planetTextureFile = if (kind == OrbitTextureKind.PLANET) kind.fileName else store.profile.settings.planetTextureFile,
                 )
                 apply(next)
-                Toast.makeText(context, "贴图已压缩并应用", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, i18n("贴图已压缩并应用"), Toast.LENGTH_SHORT).show()
             }.onFailure {
-                Toast.makeText(context, "图片无法读取，已保留原贴图", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, i18n("图片无法读取，已保留原贴图"), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -79,8 +81,8 @@ fun TextureSettingsSection(
         Column(Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {
             TextureRow(
                 kind = OrbitTextureKind.STAR,
-                title = "恒星贴图",
-                description = "所有恒星共用 · 自动裁剪并压缩为 512×512",
+                title = i18n("恒星贴图"),
+                description = i18n("所有恒星共用 · 自动裁剪并压缩为 512×512"),
                 bitmap = starBitmap,
                 onPick = { starPicker.launch("image/*") },
                 onReset = {
@@ -91,8 +93,8 @@ fun TextureSettingsSection(
             ThinDivider()
             TextureRow(
                 kind = OrbitTextureKind.PLANET,
-                title = "行星贴图",
-                description = "所有行星共用 · 自动裁剪并压缩为 256×256",
+                title = i18n("行星贴图"),
+                description = i18n("所有行星共用 · 自动裁剪并压缩为 256×256"),
                 bitmap = planetBitmap,
                 onPick = { planetPicker.launch("image/*") },
                 onReset = {
@@ -140,9 +142,9 @@ private fun TextureRow(
             Text(title, style = MaterialTheme.typography.titleSmall, color = OrbitPalette.Ink)
             Text(description, style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted, maxLines = 2)
         }
-        TextButton(onClick = onPick) { Text("选择") }
+        TextButton(onClick = onPick) { Text(i18n("选择")) }
         if (bitmap != null) {
-            TextButton(onClick = onReset) { Text("恢复默认", color = OrbitPalette.Rose) }
+            TextButton(onClick = onReset) { Text(i18n("恢复默认"), color = OrbitPalette.Rose) }
         }
     }
 }

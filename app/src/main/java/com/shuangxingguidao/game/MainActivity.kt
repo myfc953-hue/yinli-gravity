@@ -12,6 +12,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.shuangxingguidao.game.audio.AudioHub
+import com.shuangxingguidao.game.core.L10n
 import com.shuangxingguidao.game.data.OrbitStore
 import com.shuangxingguidao.game.ui.OrbitTheme
 import com.shuangxingguidao.game.ui.OrbitPalette
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
         }
         AudioHub.init(applicationContext)
         val orbitStore = OrbitStore(applicationContext)
+        L10n.setLanguage(orbitStore.profile.settings.language)
         store = orbitStore
         OrbitPalette.setDarkMode(orbitStore.profile.settings.darkTheme)
         AudioHub.update(orbitStore.profile.settings, orbitStore.devConfig)

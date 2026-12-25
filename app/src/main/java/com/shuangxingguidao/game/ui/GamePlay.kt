@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.ui
 
+import com.shuangxingguidao.game.core.i18n
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -75,7 +77,7 @@ fun GamePlay(
     store: OrbitStore,
     applyProgress: Boolean,
     customPlaytest: Boolean,
-    exitLabel: String = "退出关卡",
+    exitLabel: String = i18n("退出关卡"),
     onExit: () -> Unit,
     onNext: ((String) -> Unit)? = null,
     savedRun: EndlessSave? = null,
@@ -210,8 +212,8 @@ private fun GameAttempt(
         if (hintIsPreview) LevelHints.previewForLevel(level.id) else LevelHints.forLevel(level.id)
     } else null
     val title = when {
-        customPlaytest -> "试玩 · ${level.name}"
-        builtInIndex >= 0 -> "第 ${builtInIndex + 1} 关 · ${level.name}"
+        customPlaytest -> i18n("试玩 · %s", "Playtest · %s", level.name)
+        builtInIndex >= 0 -> i18n("第 %s 关 · %s", "Level %s · %s", builtInIndex + 1, level.name)
         else -> level.name
     }
 
@@ -262,12 +264,12 @@ private fun GameAttempt(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp, vertical = 4.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            SoftIconButton(Icons.Filled.Pause, "暂停", { if (!won) paused = true })
+            SoftIconButton(Icons.Filled.Pause, i18n("暂停"), { if (!won) paused = true })
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = OrbitPalette.Ink, maxLines = 1)
                 Text(
-            if (state.ready) "放置中 · 世界暂停" else "点击放置 · 摇杆反向发射",
+            if (state.ready) i18n("放置中 · 世界暂停") else i18n("点击放置 · 摇杆反向发射"),
                     style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted, maxLines = 1,
                 )
             }
@@ -282,14 +284,14 @@ private fun GameAttempt(
                 Spacer(Modifier.width(8.dp))
             }
             if (isOfficial && state.charging) {
-                HudPill("初速 ${String.format(Locale.US, "%.0f", state.preparedSpeed)}")
+                HudPill(i18n("初速 %.0f", "Speed %.0f", state.preparedSpeed))
                 Spacer(Modifier.width(8.dp))
             }
-            HudPill("手中 ${state.hand}")
+            HudPill(i18n("手中 %s", "Hand %s", state.hand))
             Spacer(Modifier.width(8.dp))
-            HudPill("场上 ${state.alive}/${state.total}")
+            HudPill(i18n("场上 %s/%s", "Field %s/%s", state.alive, state.total))
             Spacer(Modifier.width(8.dp))
-            SoftIconButton(Icons.Filled.Refresh, "复位视角", { fieldView?.resetCamera() })
+            SoftIconButton(Icons.Filled.Refresh, i18n("复位视角"), { fieldView?.resetCamera() })
         }
 
         // The dynamic hint sits just above the bottom edge, clear of the joystick.
@@ -301,11 +303,11 @@ private fun GameAttempt(
             val dynamicText = when {
                 live != null -> live
                 won -> null
-                state.ready -> "已暂停 · 拖动左下摇杆反向蓄力，松手发射"
+                state.ready -> i18n("已暂停 · 拖动左下摇杆反向蓄力，松手发射")
                 continuing && state.hand == 0 && !state.ready ->
-                    "无尽模式 · 连续稳定 ${String.format(Locale.US, "%.1f", state.stableTime)} 秒 · 最长 ${String.format(Locale.US, "%.1f", maxOf(state.longestStableTime, store.profile.longestStableTimes[level.id] ?: 0.0))} 秒"
-                state.hand == 0 && !state.ready -> "稳定计时 ${String.format(Locale.US, "%.1f", state.stableTime)} / ${String.format(Locale.US, "%.1f", stabilitySeconds)} 秒"
-                state.hand > 0 -> "点击地图放置行星"
+                    i18n("无尽模式 · 连续稳定 %.1f 秒 · 最长 %.1f 秒", "Endless · stable %.1f s · best %.1f s", state.stableTime, maxOf(state.longestStableTime, store.profile.longestStableTimes[level.id] ?: 0.0))
+                state.hand == 0 && !state.ready -> i18n("稳定计时 %.1f / %.1f 秒", "Stable %.1f / %.1f s", state.stableTime, stabilitySeconds)
+                state.hand > 0 -> i18n("点击地图放置行星")
                 else -> null
             }
             if (dynamicText != null) {
@@ -326,18 +328,18 @@ private fun GameAttempt(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (continuing) {
-                    HudActionPill("保存") {
+                    HudActionPill(i18n("保存")) {
                         AudioHub.play("click")
                         val snapshot = fieldView?.snapshotEndless()
                         if (snapshot != null) {
                             store.saveEndlessRun(level, snapshot)
-                            hint = "已保存 · 连续稳定 ${String.format(Locale.US, "%.1f", snapshot.longestStableSeconds)} 秒"
+                            hint = i18n("已保存 · 连续稳定 %.1f 秒", "Saved · stable %.1f s", snapshot.longestStableSeconds)
                             hintSeq++
                         }
                     }
                 }
                 if (levelHint != null) {
-                    HudActionPill(if (advisoryVisible) "隐藏提示" else "提示") {
+                    HudActionPill(if (advisoryVisible) i18n("隐藏提示") else i18n("提示")) {
                         AudioHub.play("click")
                         if (advisoryVisible) {
                             advisoryVisible = false
@@ -356,7 +358,7 @@ private fun GameAttempt(
                 containerColor = OrbitPalette.Card,
                 title = {
                     Text(
-                        if (hintIsPreview) "查看本关预览提示？" else "查看本关参考轨道？",
+                        if (hintIsPreview) i18n("查看本关预览提示？") else i18n("查看本关参考轨道？"),
                         style = MaterialTheme.typography.headlineSmall,
                     )
                 },
@@ -364,9 +366,9 @@ private fun GameAttempt(
                     val referenceSpeed = String.format(Locale.US, "%.0f", hypot(levelHint.vx, levelHint.vy))
                     Text(
                         if (hintIsPreview) {
-                            "会显示一颗参考行星的虚影，以及原来那段短预览轨迹（参考初速约 $referenceSpeed）。这是旧版五秒快速通关参考，不会自动发射或改变进度。提示轨道样式可在设置中切换为圆周轨道或预览轨迹。"
+                            i18n("会显示一颗参考行星的虚影，以及原来那段短预览轨迹（参考初速约 %s）。这是旧版五秒快速通关参考，不会自动发射或改变进度。提示轨道样式可在设置中切换为圆周轨道或预览轨迹。", "Shows a ghost of a reference planet and the original short preview trajectory (reference initial speed about %s). This is a legacy five-second quick-clear reference; it will not launch automatically or change progress. The hint orbit style can be switched between circular orbit and preview trajectory in Settings.", referenceSpeed)
                         } else {
-                            "会显示一颗参考行星的虚影，以及一条${levelHint.orbitLabel}的参考轨道（参考初速约 $referenceSpeed）；已按实际物理验证连续稳定运行约 ${levelHint.verifiedSeconds.toInt()} 秒。每颗行星都可以重复使用这条轨道，不会自动发射或改变进度。提示轨道样式可在设置中切换为圆周轨道或预览轨迹。"
+                            i18n("会显示一颗参考行星的虚影，以及一条%s的参考轨道（参考初速约 %s）；已按实际物理验证连续稳定运行约 %s 秒。每颗行星都可以重复使用这条轨道，不会自动发射或改变进度。提示轨道样式可在设置中切换为圆周轨道或预览轨迹。", "Shows a ghost of a reference planet and a reference orbit: %s (reference initial speed about %s); verified against real physics to run stably for about %s seconds. Every planet can reuse this orbit; it will not launch automatically or change progress. The hint orbit style can be switched between circular orbit and preview trajectory in Settings.", i18n(levelHint.orbitLabel), referenceSpeed, levelHint.verifiedSeconds.toInt())
                         },
                         style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted,
                     )
@@ -377,9 +379,9 @@ private fun GameAttempt(
                         showHintDialog = false
                         advisoryVisible = true
                         fieldView?.setHintVisible(true)
-                    }) { Text("显示提示") }
+                    }) { Text(i18n("显示提示")) }
                 },
-                dismissButton = { TextButton(onClick = { showHintDialog = false }) { Text("取消") } },
+                dismissButton = { TextButton(onClick = { showHintDialog = false }) { Text(i18n("取消")) } },
             )
         }
 
@@ -463,11 +465,11 @@ private fun EndlessIndicator(stableTime: Double, longest: Double) {
         shadowElevation = 1.dp,
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("无尽", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Amber, fontWeight = FontWeight.SemiBold)
+            Text(i18n("无尽"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Amber, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.width(7.dp))
             Column {
-                Text("连续稳定 ${String.format(Locale.US, "%.1f", stableTime)}s", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Ink)
-                Text("最长 ${String.format(Locale.US, "%.1f", longest)}s", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
+                Text(i18n("连续稳定 %.1fs", "Stable %.1fs", stableTime), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Ink)
+                Text(i18n("最长 %.1fs", "Best %.1fs", longest), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
             }
         }
     }
@@ -498,7 +500,7 @@ private fun TutorialHint() {
         border = androidx.compose.foundation.BorderStroke(1.dp, OrbitPalette.Hairline),
     ) {
         Text(
-            "先点地图放置行星，再拖左下摇杆的反方向蓄力",
+            i18n("先点地图放置行星，再拖左下摇杆的反方向蓄力"),
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             style = MaterialTheme.typography.labelSmall,
             color = OrbitPalette.Ink,
@@ -539,7 +541,7 @@ private fun StabilityIndicator(stableTime: Double, stableSeconds: Double) {
             }
             Spacer(Modifier.width(5.dp))
             Column {
-                Text("稳定", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
+                Text(i18n("稳定"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Muted)
                 Text(
                     "${String.format(Locale.US, "%.1f", stableTime)}/${String.format(Locale.US, "%.1f", stableSeconds)}s",
                     style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Ink, fontWeight = FontWeight.SemiBold,
@@ -571,13 +573,13 @@ private fun PauseOverlay(
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         PaperPanel(Modifier.width(390.dp), padding = 24) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("已暂停", style = MaterialTheme.typography.headlineLarge, color = OrbitPalette.Ink)
+                Text(i18n("已暂停"), style = MaterialTheme.typography.headlineLarge, color = OrbitPalette.Ink)
                 Spacer(Modifier.height(4.dp))
-                Text("放置和蓄力时，系统会自动暂停。", style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
+                Text(i18n("放置和蓄力时，系统会自动暂停。"), style = MaterialTheme.typography.bodySmall, color = OrbitPalette.Muted)
                 Spacer(Modifier.height(16.dp))
-                OrbitPrimaryButton("继续", onResume, Modifier.fillMaxWidth())
+                OrbitPrimaryButton(i18n("继续"), onResume, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
-                OrbitOutlinedButton("重新开始本关", onRetry, Modifier.fillMaxWidth())
+                OrbitOutlinedButton(i18n("重新开始本关"), onRetry, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 OrbitOutlinedButton(exitLabel, onExit, Modifier.fillMaxWidth())
             }
@@ -606,7 +608,7 @@ private fun WinOverlay(
         PaperPanel(Modifier.width(480.dp), padding = 24) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    if (customPlaytest) "试玩完成" else if (allLevelsDone) "全部星图完成" else "轨道稳定",
+                    if (customPlaytest) i18n("试玩完成") else if (allLevelsDone) i18n("全部星图完成") else i18n("轨道稳定"),
                     style = MaterialTheme.typography.headlineLarge,
                     color = OrbitPalette.Ink,
                 )
@@ -614,43 +616,43 @@ private fun WinOverlay(
                 Text(level.name, style = MaterialTheme.typography.titleSmall, color = OrbitPalette.Muted)
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "所有 $total 颗行星连续稳定 ${String.format(Locale.US, "%.1f", stabilitySeconds)} 秒",
+                    i18n("所有 %s 颗行星连续稳定 %.1f 秒", "All %s planets stable for %.1f s", total, stabilitySeconds),
                     style = MaterialTheme.typography.bodyMedium, color = OrbitPalette.Muted,
                 )
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    WinStat("用时", String.format(Locale.US, "%.1f s", time))
-                    WinStat("回收", "$recoveries 次")
-                    WinStat("行星", "$total 颗")
+                    WinStat(i18n("用时"), String.format(Locale.US, "%.1f s", time))
+                    WinStat(i18n("回收", "Recycled"), i18n("%s 次", "%s times", recoveries))
+                    WinStat(i18n("行星", "Planets"), i18n("%s 颗", "%s", total))
                 }
                 Spacer(Modifier.height(18.dp))
                 if (customPlaytest) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        OrbitOutlinedButton("返回编辑器", onExit)
-                        OrbitPrimaryButton("再试一次", onRetry)
+                        OrbitOutlinedButton(i18n("返回编辑器"), onExit)
+                        OrbitPrimaryButton(i18n("再试一次"), onRetry)
                     }
                 } else if (onContinue != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        OrbitPrimaryButton("继续游玩", onContinue)
+                        OrbitPrimaryButton(i18n("继续游玩"), onContinue)
                         if (nextLevelName != null) {
-                            OrbitOutlinedButton("下一关 · $nextLevelName", onNext)
+                            OrbitOutlinedButton(i18n("下一关 · %s", "Next · %s", nextLevelName), onNext)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         OrbitOutlinedButton(exitLabel, onExit)
-                        OrbitOutlinedButton("再玩一次", onRetry)
+                        OrbitOutlinedButton(i18n("再玩一次"), onRetry)
                     }
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         OrbitOutlinedButton(exitLabel, onExit)
-                        if (!isOfficial) OrbitPrimaryButton("返回", onExit)
-                        OrbitOutlinedButton("再玩一次", onRetry)
+                        if (!isOfficial) OrbitPrimaryButton(i18n("返回"), onExit)
+                        OrbitOutlinedButton(i18n("再玩一次"), onRetry)
                     }
                 }
                 if (isOfficial && nextLevelName == null) {
                     Spacer(Modifier.height(10.dp))
-                    Text("冒险十关已全部稳定。", style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Amber)
+                    Text(i18n("冒险十关已全部稳定。"), style = MaterialTheme.typography.labelSmall, color = OrbitPalette.Amber)
                 }
             }
         }

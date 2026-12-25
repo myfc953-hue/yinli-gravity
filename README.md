@@ -18,6 +18,7 @@
 - **关卡编辑器**：整屏画布、网格吸附、放置恒星与行星、直接输入半径、撤销/重做、试玩，以及用特征码分享。
 - **创造模式**：给恒星和行星设置初速度后运行，支持调整时间流速（0.25×–10×）和恒星互引。
 - **外观与本地数据**：浅色/深色主题、引力场线条、自定义恒星/行星贴图；进度、作品和贴图保存在本机。
+- **语言**：设置里可在中文和 English 之间切换，立即生效；内置关卡名和提示文案同步翻译，自定义关卡、场景名称保持原样。
 - **离线**：不申请网络、存储或振动权限，无广告、无内购。
 
 ## 下载与运行
@@ -67,4 +68,4 @@ yinli.releaseKeyPassword=...
 
 ## English summary
 
-Gravity is an offline Android gravity puzzle game built with Kotlin and Jetpack Compose. Launch planets with a joystick, let them orbit multiple stars, and keep the system stable. It includes 10 adventure levels, an endless mode with saved runs, a level editor, custom textures, and optional short preview hints. The project is independent and is not affiliated with or endorsed by any other game. Source and assets in this repository are the project's own; third-party libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Licensed under MIT.
+Gravity is an offline Android gravity puzzle game built with Kotlin and Jetpack Compose. Launch planets with a joystick, let them orbit multiple stars, and keep the system stable. It includes 10 adventure levels, an endless mode with saved runs, a level editor, custom textures, and optional short preview hints. The interface can be switched between Chinese and English in Settings. The project is independent and is not affiliated with or endorsed by any other game. Source and assets in this repository are the project's own; third-party libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Licensed under MIT.

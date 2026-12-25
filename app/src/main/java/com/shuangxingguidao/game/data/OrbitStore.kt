@@ -1,11 +1,14 @@
 package com.shuangxingguidao.game.data
 
+import com.shuangxingguidao.game.core.i18n
+
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import com.shuangxingguidao.game.core.AppLanguage
 import com.shuangxingguidao.game.core.BuiltinLevels
 import com.shuangxingguidao.game.core.DevConfig
 import com.shuangxingguidao.game.core.LevelDef
@@ -31,6 +34,7 @@ data class AppSettings(
     var planetTextureFile: String? = null,
     var hintOrbitStyle: HintOrbitStyle = HintOrbitStyle.ORBIT,
     var trailSeconds: Double = 4.0,
+    var language: AppLanguage = AppLanguage.ZH,
 ) {
     fun toJson(): JSONObject = JSONObject().put("musicOn", musicOn).put("sfxOn", sfxOn)
         .put("gridDefault", gridDefault).put("reduceMotion", reduceMotion)
@@ -38,6 +42,7 @@ data class AppSettings(
         .put("starTextureFile", starTextureFile).put("planetTextureFile", planetTextureFile)
         .put("hintOrbitStyle", hintOrbitStyle.name)
         .put("trailSeconds", trailSeconds)
+        .put("language", language.name)
 
     companion object {
         fun fromJson(o: JSONObject?): AppSettings = AppSettings(
@@ -53,6 +58,7 @@ data class AppSettings(
                 runCatching { HintOrbitStyle.valueOf(value) }.getOrNull()
             } ?: HintOrbitStyle.ORBIT,
             trailSeconds = (o?.optDouble("trailSeconds", 4.0) ?: 4.0).coerceIn(0.5, 10.0),
+            language = o?.optString("language")?.let { value -> runCatching { AppLanguage.valueOf(value) }.getOrNull() } ?: AppLanguage.ZH,
         )
     }
 }
@@ -172,7 +178,7 @@ class OrbitStore(context: Context) {
         profile = try {
             if (profileFile.exists()) Profile.fromJson(JSONObject(profileFile.readText())) else Profile()
         } catch (e: Exception) {
-            bootWarning = "玩家数据文件损坏，已使用默认数据；可在开发模式恢复备份"
+            bootWarning = i18n("玩家数据文件损坏，已使用默认数据；可在开发模式恢复备份")
             Profile()
         }
     }
@@ -191,7 +197,7 @@ class OrbitStore(context: Context) {
                 if (migrated) saveCustomLevels()
             }
         } catch (e: Exception) {
-            bootWarning = "自定义关卡文件读取失败"
+            bootWarning = i18n("自定义关卡文件读取失败")
         }
     }
 
@@ -203,7 +209,7 @@ class OrbitStore(context: Context) {
                 for (i in 0 until arr.length()) scenarios.add(ScenarioDef.fromJson(arr.getJSONObject(i)))
             }
         } catch (e: Exception) {
-            bootWarning = "创造场景文件读取失败"
+            bootWarning = i18n("创造场景文件读取失败")
         }
     }
 
@@ -214,10 +220,10 @@ class OrbitStore(context: Context) {
             val restored = readDevConfig(lastGoodFile)
             if (restored != null && Validation.validateDevConfig(restored).isEmpty()) {
                 devConfig = restored
-                bootWarning = "上次开发参数启动未确认，已自动回退到上一份可用配置"
+                bootWarning = i18n("上次开发参数启动未确认，已自动回退到上一份可用配置")
             } else {
                 devConfig = DevConfig()
-                bootWarning = "上次开发参数启动未确认，已恢复默认参数"
+                bootWarning = i18n("上次开发参数启动未确认，已恢复默认参数")
             }
             bootMarker.delete()
             saveDevConfig()
@@ -229,7 +235,7 @@ class OrbitStore(context: Context) {
             if (errs.isEmpty()) devConfig = loaded
             else {
                 devConfig = readDevConfig(lastGoodFile) ?: DevConfig()
-                bootWarning = "开发参数不合法，已回退到上一份可用配置"
+                bootWarning = i18n("开发参数不合法，已回退到上一份可用配置")
                 saveDevConfig()
             }
         } else {
@@ -359,7 +365,7 @@ class OrbitStore(context: Context) {
     }
 
     fun resetProgress() {
-        backupData("重置冒险进度前自动备份")
+        backupData(i18n("重置冒险进度前自动备份"))
         profile.completed.clear()
         profile.bestTimes.clear()
         profile.longestStableTimes.clear()
@@ -370,7 +376,7 @@ class OrbitStore(context: Context) {
 
     fun newCustomLevel(): LevelDef = BuiltinLevels.newBlank().also { it.id = newId("level") }
     fun newScenario(): ScenarioDef = ScenarioDef(
-        id = newId("scene"), name = "未命名场景",
+        id = newId("scene"), name = i18n("未命名场景"),
         starStarGravity = devConfig.starStarGravityDefault,
         stars = mutableListOf(
             com.shuangxingguidao.game.core.StarDef(1, -180.0, 0.0, 30.0),
@@ -392,7 +398,7 @@ class OrbitStore(context: Context) {
 
     fun deleteCustomLevel(id: String) {
         if (customLevels.none { it.id == id }) return
-        backupData("删除自定义关卡前自动备份")
+        backupData(i18n("删除自定义关卡前自动备份"))
         customLevels.removeAll { it.id == id }
         saveCustomLevels()
     }
@@ -408,7 +414,7 @@ class OrbitStore(context: Context) {
 
     fun deleteScenario(id: String) {
         if (scenarios.none { it.id == id }) return
-        backupData("删除创造场景前自动备份")
+        backupData(i18n("删除创造场景前自动备份"))
         scenarios.removeAll { it.id == id }
         saveScenarios()
     }
@@ -500,15 +506,15 @@ class OrbitStore(context: Context) {
                 val cfg = DevConfig.fromJson(o.getJSONObject("devConfig"))
                 val errs = Validation.validateDevConfig(cfg)
                 if (errs.isNotEmpty()) throw IllegalArgumentException(errs.joinToString("；"))
-                applyDevConfig(cfg, "恢复配置备份")
+                applyDevConfig(cfg, i18n("恢复配置备份"))
                 Unit
             }
             "data" -> {
-                backupData("恢复数据备份前自动备份")
+                backupData(i18n("恢复数据备份前自动备份"))
                 val p = Profile.fromJson(o.optJSONObject("profile"))
                 val dcObj = o.optJSONObject("devConfig")
                 val dc = if (dcObj != null) DevConfig.fromJson(dcObj) else devConfig
-                if (Validation.validateDevConfig(dc).isNotEmpty()) throw IllegalArgumentException("备份中的开发配置无效")
+                if (Validation.validateDevConfig(dc).isNotEmpty()) throw IllegalArgumentException(i18n("备份中的开发配置无效"))
                 val levels = mutableListOf<LevelDef>()
                 o.optJSONArray("customLevels")?.let { arr ->
                     for (i in 0 until arr.length()) levels.add(LevelDef.fromJson(arr.getJSONObject(i)))
@@ -530,14 +536,14 @@ class OrbitStore(context: Context) {
                 scenarios.clear(); scenarios.addAll(scs)
                 saveProfile(); saveDevConfig(); saveCustomLevels(); saveScenarios()
             }
-            else -> throw IllegalArgumentException("未知备份类型")
+            else -> throw IllegalArgumentException(i18n("未知备份类型"))
         }
     }
 
-    fun applyDevConfig(newConfig: DevConfig, reason: String = "应用开发参数"): List<String> {
+    fun applyDevConfig(newConfig: DevConfig, reason: String = i18n("应用开发参数")): List<String> {
         val errs = Validation.validateDevConfig(newConfig)
         if (errs.isNotEmpty()) return errs
-        backupConfig("$reason（自动备份）")
+        backupConfig(i18n("%s（自动备份）", "%s (auto backup)", reason))
         writeAtomic(lastGoodFile, devConfig.toJson().toString())
         devConfig = newConfig
         saveDevConfig()
@@ -566,6 +572,6 @@ class OrbitStore(context: Context) {
         pendingConfigConfirm = false
     }
 
-    fun restoreDefaultDevConfig(): List<String> = applyDevConfig(DevConfig(), "恢复默认开发参数")
+    fun restoreDefaultDevConfig(): List<String> = applyDevConfig(DevConfig(), i18n("恢复默认开发参数"))
 
 }

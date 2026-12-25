@@ -110,7 +110,7 @@ data class LevelDef(
             val scale = if (legacy) 1.5 else 1.0
             return LevelDef(
                 id = o.optString("id", newId("level")),
-                name = o.optString("name", "未命名关卡"),
+                name = o.optString("name", i18n("未命名关卡")),
                 mapW = baseW * scale,
                 mapH = baseH * scale,
                 planetCount = o.optInt("planetCount", 3),
@@ -165,7 +165,7 @@ data class ScenarioDef(
     companion object {
         fun fromJson(o: JSONObject): ScenarioDef = ScenarioDef(
             id = o.optString("id", newId("scene")),
-            name = o.optString("name", "未命名场景"),
+            name = o.optString("name", i18n("未命名场景")),
             gravity = o.optDouble("gravity", 1_000_000.0),
             starMassScale = o.optDouble("starMassScale", 4.0),
             starMassExponent = o.optDouble("starMassExponent", 3.0),

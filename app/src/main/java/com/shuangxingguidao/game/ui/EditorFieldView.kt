@@ -1,5 +1,7 @@
 package com.shuangxingguidao.game.ui
 
+import com.shuangxingguidao.game.core.i18n
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color as AColor
@@ -502,12 +504,12 @@ class EditorFieldView(
             val stars = if (isScenario) scenario?.stars else level?.stars
             if (stars == null) return
             if (stars.size >= (if (isScenario) dev.maxCreatorBodies else dev.maxStars)) {
-                onHint(if (isScenario) "天体数量已达上限" else "恒星数量已达上限")
+                onHint(if (isScenario) i18n("天体数量已达上限") else i18n("恒星数量已达上限"))
                 return
             }
             if (!isScenario) {
                 val lv = level ?: return
-                if (abs(wx) > lv.mapW / 2 || abs(wy) > lv.mapH / 2) { onHint("请在地图范围内放置恒星"); return }
+                if (abs(wx) > lv.mapW / 2 || abs(wy) > lv.mapH / 2) { onHint(i18n("请在地图范围内放置恒星")); return }
             }
             val step = if (isScenario) 50.0 else (level?.gridStep ?: 50.0)
             var x = if (snapEnabled) (wx / step).roundToLong() * step else wx
@@ -524,7 +526,7 @@ class EditorFieldView(
             invalidate()
         } else if (tool == EditorTool.ADD_PLANET && isScenario) {
             val sc = scenario ?: return
-            if (sc.stars.size + sc.planets.size >= dev.maxCreatorBodies) { onHint("天体数量已达上限"); return }
+            if (sc.stars.size + sc.planets.size >= dev.maxCreatorBodies) { onHint(i18n("天体数量已达上限")); return }
             val step = 50.0
             val x = if (snapEnabled) (wx / step).roundToLong() * step else wx
             val y = if (snapEnabled) (wy / step).roundToLong() * step else wy
@@ -613,7 +615,7 @@ class EditorFieldView(
                     canvas.drawCircle(ex, ey, 8f * density, linePaint)
                     textPaint.color = withAlpha(muted, 0.75f)
                     textPaint.textSize = 10f * density
-                    canvas.drawText("速度", ex + 11f * density, ey - 8f * density, textPaint)
+                    canvas.drawText(i18n("速度"), ex + 11f * density, ey - 8f * density, textPaint)
                 }
             }
             if (selection.kind != BodyKind.NONE) {
@@ -642,14 +644,14 @@ class EditorFieldView(
         for ((i, s) in starList.withIndex()) {
             val (x, y) = worldToScreen(s.x, s.y)
             val r = (s.radius * camZoom).toFloat()
-            canvas.drawText("星 ${i + 1}", x - 14f * density, y + r + 17f * density, textPaint)
+            canvas.drawText(i18n("星 %s", "Star %s", i + 1), x - 14f * density, y + r + 17f * density, textPaint)
         }
         if (isScenario) {
             scenario?.planets?.forEachIndexed { i, p ->
                 val (x, y) = worldToScreen(p.x, p.y)
                 val r = max(p.radius * camZoom, 4.0 * density).toFloat()
                 textPaint.color = withAlpha(ink, 0.74f)
-                canvas.drawText("行星 ${i + 1}", x - 17f * density, y + r + 17f * density, textPaint)
+                canvas.drawText(i18n("行星 %s", "Planet %s", i + 1), x - 17f * density, y + r + 17f * density, textPaint)
             }
         }
     }

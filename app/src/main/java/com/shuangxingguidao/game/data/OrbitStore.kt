@@ -153,8 +153,8 @@ class OrbitStore(context: Context) {
         private set
     val customLevels: MutableList<LevelDef> = mutableListOf()
     val scenarios: MutableList<ScenarioDef> = mutableListOf()
-    var bootWarning: String? = null
-        private set
+    private var bootWarningKey: String? = null
+    val bootWarning: String? get() = bootWarningKey?.let { i18n(it) }
     var pendingConfigConfirm: Boolean = false
         private set
     var configEpoch: Long = 0
@@ -178,7 +178,7 @@ class OrbitStore(context: Context) {
         profile = try {
             if (profileFile.exists()) Profile.fromJson(JSONObject(profileFile.readText())) else Profile()
         } catch (e: Exception) {
-            bootWarning = i18n("玩家数据文件损坏，已使用默认数据；可在开发模式恢复备份")
+            bootWarningKey = "玩家数据文件损坏，已使用默认数据；可在开发模式恢复备份"
             Profile()
         }
     }
@@ -197,7 +197,7 @@ class OrbitStore(context: Context) {
                 if (migrated) saveCustomLevels()
             }
         } catch (e: Exception) {
-            bootWarning = i18n("自定义关卡文件读取失败")
+            bootWarningKey = "自定义关卡文件读取失败"
         }
     }
 
@@ -209,7 +209,7 @@ class OrbitStore(context: Context) {
                 for (i in 0 until arr.length()) scenarios.add(ScenarioDef.fromJson(arr.getJSONObject(i)))
             }
         } catch (e: Exception) {
-            bootWarning = i18n("创造场景文件读取失败")
+            bootWarningKey = "创造场景文件读取失败"
         }
     }
 
@@ -220,10 +220,10 @@ class OrbitStore(context: Context) {
             val restored = readDevConfig(lastGoodFile)
             if (restored != null && Validation.validateDevConfig(restored).isEmpty()) {
                 devConfig = restored
-                bootWarning = i18n("上次开发参数启动未确认，已自动回退到上一份可用配置")
+                bootWarningKey = "上次开发参数启动未确认，已自动回退到上一份可用配置"
             } else {
                 devConfig = DevConfig()
-                bootWarning = i18n("上次开发参数启动未确认，已恢复默认参数")
+                bootWarningKey = "上次开发参数启动未确认，已恢复默认参数"
             }
             bootMarker.delete()
             saveDevConfig()
@@ -235,7 +235,7 @@ class OrbitStore(context: Context) {
             if (errs.isEmpty()) devConfig = loaded
             else {
                 devConfig = readDevConfig(lastGoodFile) ?: DevConfig()
-                bootWarning = i18n("开发参数不合法，已回退到上一份可用配置")
+                bootWarningKey = "开发参数不合法，已回退到上一份可用配置"
                 saveDevConfig()
             }
         } else {
